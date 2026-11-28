@@ -18,7 +18,7 @@ public record RuleRequest(
         RuleSeverity severity,
 
         @NotNull(message = "O requerente da regra é obrigatório")
-        String requester;
+        String requester,
 
         boolean applyToAll
 ) {

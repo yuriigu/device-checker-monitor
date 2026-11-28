@@ -21,7 +21,7 @@ public class Rule {
     @Column(name = "severity", length = 20, nullable = false)
     private RuleSeverity severity;
 
-    @Column(name = "requester", lenght = 255, nullable = false)
+    @Column(name = "requester", length = 255, nullable = false)
     private String requester;
 
     // flag booleana para dizer se a regra é aplicavel ou nao a todos
@@ -48,7 +48,7 @@ public class Rule {
     public void setSeverity(RuleSeverity severity) { this.severity = severity; }
 
     public String getRequester() { return requester; }
-    public void setRequester(String requester) this.requester = requester; }
+    public void setRequester(String requester) { this.requester = requester; }
 
     public boolean isApplyToAll() { return applyToAll; }
     public void setApplyToAll(boolean applyToAll) { this.applyToAll = applyToAll; }

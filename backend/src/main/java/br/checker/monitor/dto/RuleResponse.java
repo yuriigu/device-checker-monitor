@@ -4,11 +4,12 @@ package br.checker.monitor.dto;
 import br.checker.monitor.enums.RuleSeverity;
 
 public record RuleResponse(
-
         Long id,
-        String Name,
-        String occurence,
+        String name,
+        String occurrence,
         RuleSeverity severity,
+        String requester,
         boolean applyToAll
 ) {
+
 }
