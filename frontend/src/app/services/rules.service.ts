@@ -24,7 +24,6 @@ export class RulesService {
 export interface RuleSummary{
   id: number;
   name: string;
-  user: string;
   occurrence: string;
   severity: string;
   applyToAll: boolean;

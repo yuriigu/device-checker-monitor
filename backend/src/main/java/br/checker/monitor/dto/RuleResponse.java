@@ -6,7 +6,7 @@ import br.checker.monitor.enums.RuleSeverity;
 public record RuleResponse(
 
         Long id,
-        String Name,
+        String name,
         String occurence,
         RuleSeverity severity,
         boolean applyToAll

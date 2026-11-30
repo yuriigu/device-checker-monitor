@@ -98,6 +98,51 @@
         </div>
       </section>
 
+      <!-- Regras -->
+      <section class="rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-xl">
+        <div class="mb-4">
+          <h2 class="text-base font-semibold">Regras</h2>
+          <p class="mt-1 text-xs text-slate-400">
+            Regras cadastradas para o monitoramento.
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+            <tr class="border-b border-slate-700/40">
+              <th class="pb-2 text-xs font-semibold uppercase text-slate-400">Nome</th>
+              <th class="pb-2 text-xs font-semibold uppercase text-slate-400">Descrição</th>
+              <th class="pb-2 text-xs font-semibold uppercase text-slate-400">Severidade</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let rule of rules"
+                class="border-b border-slate-800/60 transition hover:bg-slate-800/50">
+              <td class="py-3 text-sm text-slate-200">{{ rule.name }}</td>
+              <td class="py-3 text-sm text-slate-300">{{ rule.occurrence }}</td>
+              <td class="py-3 text-sm">
+            <span
+              class="inline-flex items-center rounded-full border px-2 py-1 text-xs font-medium"
+              [ngClass]="rule.severity === 'CRITICO'
+                ? 'border-red-500/20 bg-red-500/10 text-red-400'
+                : rule.severity === 'AVISO'
+                  ? 'border-amber-500/20 bg-amber-500/10 text-amber-400'
+                  : 'border-slate-700 bg-slate-700/50 text-slate-400'">
+              {{ rule.severity }}
+            </span>
+              </td>
+            </tr>
+            <tr *ngIf="rules.length === 0">
+              <td colspan="3" class="py-4 text-center text-sm text-slate-500">
+                Nenhuma regra cadastrada.
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- Reports / Monitoramento -->
       <section class="rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-xl">
         <div class="flex items-center justify-between mb-4">
