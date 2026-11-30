@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DeviceService } from '../../services/device.service';
 import { UserService } from '../../services/user.service';
+import { RulesService, RuleSummary } from '../../services/rules.service';
 
 //Summary para apresentação
 export interface DeviceSummary {
@@ -39,7 +40,9 @@ export class InventoryComponent implements OnInit {
 
   private readonly deviceService = inject(DeviceService);
   private readonly userService = inject(UserService);
+  private readonly rulesService = inject(RulesService);
 
+  rules: RuleSummary[] = [];
   devices: DeviceSummary[] = [];
   users: UserSummary[] = [];
   reports: ReportsSummary = {
@@ -53,6 +56,7 @@ export class InventoryComponent implements OnInit {
     this.loadDevices();
     this.loadUsers();
     this.loadReports();
+    this.loadRules();
   }
 
   loadDevices(): void {
@@ -84,5 +88,12 @@ export class InventoryComponent implements OnInit {
       reportsGenerated: 15,
       uptime: '99.8%',
     };
+  }
+
+  loadRules(): void {
+    this.rulesService.getRules().subscribe({
+      next: (data) => this.rules = data,
+      error: (err) => console.error('Erro ao carregar regras:', err),
+    });
   }
 }
