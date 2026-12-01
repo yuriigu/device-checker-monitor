@@ -3,6 +3,7 @@ CREATE TABLE rules (
                        name VARCHAR(255) NOT NULL UNIQUE,
                        occurrence VARCHAR(255) NOT NULL,
                        severity VARCHAR(20) NOT NULL,
+                       requester VARCHAR(255) NOT NULL,
                        apply_to_all BOOLEAN NOT NULL DEFAULT FALSE,
                        notification_channel VARCHAR(255) NOT NULL
 );
