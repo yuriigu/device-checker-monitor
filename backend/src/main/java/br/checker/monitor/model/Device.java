@@ -1,5 +1,6 @@
 package br.checker.monitor.model;
 
+import br.checker.monitor.enums.DeviceStatus;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -54,6 +55,17 @@ public class Device {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_place")
     private Place place;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private DeviceStatus status = DeviceStatus.UNKNOWN;
+
+    @Column(name = "last_seen_at")
+    private LocalDateTime lastSeenAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_category")
+    private DeviceCategory category;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -121,6 +133,30 @@ public class Device {
 
     public void setPlace(Place place) {
         this.place = place;
+    }
+
+    public DeviceStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(DeviceStatus status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getLastSeenAt() {
+        return lastSeenAt;
+    }
+
+    public void setLastSeenAt(LocalDateTime lastSeenAt) {
+        this.lastSeenAt = lastSeenAt;
+    }
+
+    public DeviceCategory getCategory() {
+        return category;
+    }
+
+    public void setCategory(DeviceCategory category) {
+        this.category = category;
     }
 
     public LocalDateTime getCreatedAt() {
