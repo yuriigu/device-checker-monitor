@@ -27,6 +27,7 @@ export interface RuleSummary{
   occurrence: string;
   severity: string;
   applyToAll: boolean;
+  requester: string;
 }
 
 
