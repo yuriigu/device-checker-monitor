@@ -1,0 +1,9 @@
+{
+  "outputDirectory": "dist/device-checker-front/browser",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
