@@ -10,13 +10,14 @@ import {
   InventorySummary,
   PriorityIncident,
 } from '../models/dashboard.models';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DashboardApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/dashboard';
+  private readonly baseUrl = `${environment.apiUrl}/dashboard`;
 
   getAuthorizedPlaces(): Observable<AuthorizedPlace[]> {
     return this.http.get<AuthorizedPlace[]>(`${this.baseUrl}/places`);
