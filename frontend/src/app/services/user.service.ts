@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -8,7 +9,7 @@ import { Observable } from 'rxjs';
 
 export class UserService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = '/api/user';
+  private readonly apiUrl = `${environment.apiUrl}/user`;
 
   constructor() {}
 
