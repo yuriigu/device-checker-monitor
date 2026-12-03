@@ -49,6 +49,7 @@ public class RuleService {
                         rule.getName(),
                         rule.getOccurrence(),
                         rule.getSeverity(),
+                        rule.getRequester(),
                         rule.isApplyToAll()
                 ))
                 .toList();
@@ -63,6 +64,7 @@ public class RuleService {
                 rule.getName(),
                 rule.getOccurrence(),
                 rule.getSeverity(),
+                rule.getRequester(),
                 rule.isApplyToAll()
         );
     }
@@ -112,6 +114,7 @@ public class RuleService {
         rule.setName(request.name());
         rule.setOccurrence(request.occurrence());
         rule.setSeverity(request.severity());
+        rule.setRequester(request.requester());
         rule.setApplyToAll(request.applyToAll());
 
         // de momento email mas é necessário issue de notificação completa para terminar
@@ -126,6 +129,7 @@ public class RuleService {
                 savedRule.getName(),
                 savedRule.getOccurrence(),
                 savedRule.getSeverity(),
+                savedRule.getRequester(),
                 savedRule.isApplyToAll()
         );
     }

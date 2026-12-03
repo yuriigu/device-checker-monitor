@@ -1,6 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@import './app/components/dashboard/dashboard-tokens.css';
 
 html{
   font-size: 22px;

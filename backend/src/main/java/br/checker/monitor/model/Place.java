@@ -1,6 +1,7 @@
 package br.checker.monitor.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
@@ -40,6 +41,9 @@ public class Place {
 
     @Column(name = "cidr", nullable = false, length = 18)
     private String cidr;
+
+    @Column(name = "sla_target", nullable = false, precision = 5, scale = 2)
+    private BigDecimal slaTarget = new BigDecimal("99.50");
 
     public Place(String cidr) {
         this.cidr = cidr;
@@ -92,6 +96,14 @@ public class Place {
 
     public void setCidr(String cidr) {
         this.cidr = cidr;
+    }
+
+    public BigDecimal getSlaTarget() {
+        return slaTarget;
+    }
+
+    public void setSlaTarget(BigDecimal slaTarget) {
+        this.slaTarget = slaTarget;
     }
 
     /**

@@ -15,4 +15,20 @@ export class RulesService {
   createRule(ruleData: any): Observable<any> {
     return this.http.post<any>(this.apiUrl, ruleData);
   }
+
+  getRules(): Observable<RuleSummary[]> {
+    return this.http.get<RuleSummary[]>(this.apiUrl);
+  }
 }
+
+export interface RuleSummary{
+  id: number;
+  name: string;
+  occurrence: string;
+  severity: string;
+  applyToAll: boolean;
+  requester: string;
+}
+
+
+

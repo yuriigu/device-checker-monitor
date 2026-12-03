@@ -1,0 +1,157 @@
+<section
+  aria-label="Incidentes que precisam de atenção"
+  class="flex min-h-[383px] flex-col justify-between rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-xl"
+  [class.border-amber-500/40]="state.stale"
+>
+  <!-- Cabeçalho -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <h2 class="text-base font-semibold">Incidentes que precisam de atenção</h2>
+        @if (state.stale) {
+          <span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-300">
+            Desatualizado
+          </span>
+        }
+      </div>
+      <p class="mt-1 text-xs text-slate-400">
+        Ordenados por severidade e maior tempo em aberto no recorte selecionado.
+      </p>
+    </div>
+
+    <a
+      routerLink="/regras"
+      [queryParams]="selectedPlaceId !== null ? { placeId: selectedPlaceId } : null"
+      class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 -mx-2 text-xs font-medium text-amber-400 transition hover:bg-slate-800/60 hover:text-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+    >
+      Ver listagem completa
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+    </a>
+  </div>
+
+  <!-- Conteúdo da tabela -->
+  <div class="mt-4 flex-1 overflow-x-auto">
+    @if (state.loading) {
+      <div class="space-y-3 py-4" aria-busy="true">
+        <div class="h-10 w-full animate-pulse rounded bg-slate-800"></div>
+        <div class="h-10 w-full animate-pulse rounded bg-slate-800/80"></div>
+        <div class="h-10 w-full animate-pulse rounded bg-slate-800/60"></div>
+      </div>
+    } @else if (state.error && !state.data) {
+      <div class="rounded-lg border border-red-500/20 bg-red-500/5 p-6 text-center">
+        <p class="text-sm font-medium text-red-400">{{ state.error }}</p>
+      </div>
+    } @else if (!state.data || state.data.length === 0) {
+      <div class="rounded-lg border border-slate-700/60 bg-slate-950/40 p-8 text-center">
+        <p class="text-sm font-medium text-slate-300">Sem dados disponíveis</p>
+        <p class="mt-1 text-xs text-slate-400">Nenhum incidente prioritário em aberto no recorte selecionado.</p>
+      </div>
+    } @else {
+      <table class="w-full min-w-[560px] table-fixed border-collapse text-left">
+        <thead>
+          <tr class="border-b border-slate-700/60 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <th scope="col" class="w-[46%] pb-3 pr-3">Incidente / dispositivo</th>
+            <th scope="col" class="w-[18%] pb-3 px-2">Severidade</th>
+            <th scope="col" class="w-[20%] pb-3 px-2">Equipe</th>
+            <th scope="col" class="w-[16%] pb-3 pl-2 text-right">Aberto</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/70 text-sm">
+          @for (incident of state.data; track incident.id) {
+            <tr
+              class="group cursor-pointer transition hover:bg-slate-800/40"
+              tabindex="0"
+              (click)="openDetail(incident)"
+              (keydown.enter)="openDetail(incident)"
+              (keydown.space)="$event.preventDefault(); openDetail(incident)"
+            >
+              <td class="py-3 pr-3 align-top">
+                <p
+                  class="truncate font-medium text-slate-100 group-hover:text-amber-300"
+                  [title]="incident.description"
+                >
+                  {{ incident.description }}
+                </p>
+                <p class="mt-0.5 truncate text-xs text-slate-400">
+                  <span class="font-mono text-slate-300">{{ incident.ticketCode }}</span>
+                  · {{ incident.deviceName }}
+                </p>
+              </td>
+              <td class="px-2 py-3 align-top">
+                <span
+                  class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                  [class]="severityBadgeClass(incident.severity)"
+                >
+                  {{ severityLabel(incident.severity) }}
+                </span>
+              </td>
+              <td class="truncate px-2 py-3 align-top text-slate-300" [title]="incident.team">
+                {{ incident.team }}
+              </td>
+              <td
+                class="py-3 pl-2 text-right align-top text-xs text-slate-300"
+                [title]="formatExactDateTime(incident.openedAt)"
+              >
+                {{ formatRelativeTime(incident.openedAt) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <!-- Modal simples de detalhe para texto completo -->
+  @if (selectedIncident(); as detail) {
+    <div
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Detalhes do incidente ' + detail.ticketCode"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
+      (click)="closeDetail()"
+    >
+      <div
+        class="w-full max-w-lg rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-2xl"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span class="font-mono text-xs text-amber-400">{{ detail.ticketCode }}</span>
+            <h3 class="mt-1 text-base font-semibold">{{ detail.title }}</h3>
+          </div>
+          <button
+            type="button"
+            (click)="closeDetail()"
+            aria-label="Fechar detalhes do incidente"
+            class="rounded-md border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
+          >
+            Fechar
+          </button>
+        </div>
+
+        <p class="mt-3 text-sm leading-relaxed text-slate-200">{{ detail.description }}</p>
+
+        <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-700/60 pt-4 text-xs">
+          <div>
+            <dt class="text-slate-400">Dispositivo</dt>
+            <dd class="font-medium text-slate-100">{{ detail.deviceName }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400">Equipe responsável</dt>
+            <dd class="font-medium text-slate-100">{{ detail.team }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400">Severidade</dt>
+            <dd class="font-medium text-slate-100">{{ severityLabel(detail.severity) }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400">Aberto em</dt>
+            <dd class="font-medium text-slate-100">{{ formatExactDateTime(detail.openedAt) }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  }
+</section>

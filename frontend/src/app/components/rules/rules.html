@@ -59,10 +59,10 @@
             <label>
               <span class="text-xs font-medium text-slate-300">Requerente *</span>
               <input
-                formControlName="user"
+                formControlName="requester"
                 type="text"
                 placeholder=" "
-                [class]="fieldClass('user')"
+                [class]="fieldClass('requester')"
               />
             </label>
           </div>
@@ -88,6 +88,20 @@
         </section>
 
       </div>
+    </div>
+
+    <div>
+      <label for="applyToAll" class="block text-sm font-medium text-slate-300">
+        Aplicável a todos
+      </label>
+      <select
+        id="applyToAll"
+        formControlName="applyToAll"
+        [class]="fieldClass('applyToAll')"
+      >
+        <option [ngValue]="false">Não</option>
+        <option [ngValue]="true">Sim</option>
+      </select>
     </div>
 
       <!-- Rodapé de Ações -->

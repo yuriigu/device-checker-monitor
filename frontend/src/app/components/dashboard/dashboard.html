@@ -1,4 +1,110 @@
-<div class="p-6">
-  <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
-  <p class="text-gray-600 mt-2">Dashboard.</p>
+<div class="min-h-full bg-slate-950 p-6 md:p-10 text-slate-100">
+  <div class="max-w-7xl mx-auto flex flex-col gap-6">
+    <!-- 1. Cabeçalho da página -->
+    <header class="mb-2">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
+        Operação · Monitoramento
+      </p>
+      <h1 class="mt-1 text-3xl font-semibold">
+        Dashboard operacional
+      </h1>
+      <p class="mt-1 text-sm text-slate-400">
+        Visão consolidada de disponibilidade, saúde dos ativos, incidentes prioritários e inventário por unidade.
+      </p>
+    </header>
+
+    <!-- 2. Filtros e controles de atualização -->
+    <app-dashboard-filters
+      [places]="facade.places()"
+      [selectedPlaceId]="facade.selectedPlaceId()"
+      [selectedPeriod]="facade.selectedPeriod()"
+      [lastUpdatedAt]="facade.lastUpdatedAt()"
+      [isRefreshing]="facade.isRefreshing()"
+      [isStale]="facade.isStale()"
+      [placesError]="facade.placesError()"
+      (placeChange)="facade.setPlaceId($event)"
+      (periodChange)="facade.setPeriod($event)"
+      (refresh)="facade.refreshNow()"
+    />
+
+    <!-- 3. Quatro indicadores operacionais -->
+    <section aria-label="Indicadores operacionais" class="kpi-grid">
+      <app-metric-card
+        title="Dispositivos monitorados"
+        icon="devices"
+        tone="neutral"
+        [primaryValue]="formatNumber(facade.summary().data?.monitoredDevices)"
+        [subtitle]="devicesSubtitle()"
+        [loading]="facade.summary().loading"
+        [refreshing]="facade.summary().refreshing"
+        [error]="facade.summary().error"
+        [stale]="facade.summary().stale"
+        routeLink="/dispositivos"
+        [queryParams]="facade.selectedPlaceId() !== null ? { placeId: facade.selectedPlaceId() } : null"
+      />
+
+      <app-metric-card
+        title="Disponibilidade geral"
+        icon="availability"
+        [tone]="availabilityTone()"
+        [primaryValue]="formatPercent(facade.summary().data?.availabilityPercent)"
+        [subtitle]="availabilitySubtitle()"
+        [loading]="facade.summary().loading"
+        [refreshing]="facade.summary().refreshing"
+        [error]="facade.summary().error"
+        [stale]="facade.summary().stale"
+        routeLink="/reports"
+        [queryParams]="{
+          placeId: facade.selectedPlaceId(),
+          period: facade.selectedPeriod()
+        }"
+      />
+
+      <app-metric-card
+        title="Alertas em aberto"
+        icon="alerts"
+        [tone]="alertsTone()"
+        [primaryValue]="formatNumber(facade.summary().data?.openAlertsTotal)"
+        [subtitle]="alertsSubtitle()"
+        [loading]="facade.summary().loading"
+        [refreshing]="facade.summary().refreshing"
+        [error]="facade.summary().error"
+        [stale]="facade.summary().stale"
+        routeLink="/regras"
+        [queryParams]="facade.selectedPlaceId() !== null ? { placeId: facade.selectedPlaceId() } : null"
+      />
+
+      <app-metric-card
+        title="Tickets em atendimento"
+        icon="tickets"
+        tone="neutral"
+        [primaryValue]="formatNumber(facade.summary().data?.ticketsInProgress)"
+        [subtitle]="ticketsSubtitle()"
+        [loading]="facade.summary().loading"
+        [refreshing]="facade.summary().refreshing"
+        [error]="facade.summary().error"
+        [stale]="facade.summary().stale"
+        routeLink="/regras"
+        [queryParams]="facade.selectedPlaceId() !== null ? { placeId: facade.selectedPlaceId() } : null"
+      />
+    </section>
+
+    <!-- 4. Gráfico de disponibilidade à esquerda e estado dos dispositivos à direita -->
+    <div class="main-two-col-grid">
+      <app-availability-chart [state]="facade.availability()" />
+      <app-device-status
+        [state]="facade.deviceStatus()"
+        [selectedPlaceId]="facade.selectedPlaceId()"
+      />
+    </div>
+
+    <!-- 5. Incidentes prioritários à esquerda e inventário por categoria à direita -->
+    <div class="main-two-col-grid">
+      <app-priority-incidents
+        [state]="facade.incidents()"
+        [selectedPlaceId]="facade.selectedPlaceId()"
+      />
+      <app-inventory-summary [state]="facade.inventory()" />
+    </div>
+  </div>
 </div>

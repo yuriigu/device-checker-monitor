@@ -5,8 +5,6 @@ import {
   FormBuilder,
   FormGroup,
   Validators,
-  AbstractControl,
-  ValidationErrors,
 } from '@angular/forms';
 import { RulesService } from '../../services/rules.service';
 
@@ -17,25 +15,27 @@ import { RulesService } from '../../services/rules.service';
   templateUrl: './rules.html',
   styleUrl: './rules.css',
 })
-
 export class RulesComponent {
   RulesComponent: FormGroup;
   isSubmitting = false;
 
+  // Ajuste os 'value' para baterem exatamente com as constantes do enum RuleSeverity no Java
   severities = [
-    {label: 'Informativo', value: 'informativo'},
-    {label: 'Aviso', value: 'aviso'},
-    {label: 'Crítico', value: 'crítico'},
+    { label: 'Informativo', value: 'INFORMATIVO' },
+    { label: 'Aviso', value: 'AVISO' },
+    { label: 'Crítico', value: 'CRITICO' },
   ];
+
   constructor(
     private fb: FormBuilder,
     private rulesService: RulesService
-    ) {
+  ) {
     this.RulesComponent = this.fb.group({
       name: ['', Validators.required],
-      user: ['', Validators.required],
+      requester: ['', Validators.required],
       occurrence: ['', Validators.required],
       severity: ['', Validators.required],
+      applyToAll: [false],
     });
   }
 
@@ -63,7 +63,7 @@ export class RulesComponent {
       next: (response) => {
         console.log('Regra criada com sucesso!', response);
         this.isSubmitting = false;
-        this.RulesComponent.reset();
+        this.RulesComponent.reset({ applyToAll: false });
       },
       error: (err) => {
         console.error('Erro ao criar regra:', err);
@@ -73,6 +73,6 @@ export class RulesComponent {
   }
 
   onCancel() {
-    this.RulesComponent.reset();
+    this.RulesComponent.reset({ applyToAll: false });
   }
 }
