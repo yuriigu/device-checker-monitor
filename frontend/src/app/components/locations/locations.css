@@ -1,0 +1,30 @@
+.search-result {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.2rem;
+  border-radius: 0.4rem;
+  padding: 0.55rem 0.7rem;
+  color: #e2e8f0;
+  text-align: left;
+}
+
+.search-result:hover {
+  background: #1e293b;
+}
+
+.search-result span:first-child {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.search-result span:last-child {
+  color: #94a3b8;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 640px) {
+  app-location-map .location-map-canvas {
+    height: 22rem;
+  }
+}

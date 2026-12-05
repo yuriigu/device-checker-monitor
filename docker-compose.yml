@@ -52,11 +52,12 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      network: ${BUILD_NETWORK:-default}
     depends_on:
       - api
     environment:
       PORT: ${PORT}
-      API_URL: http://api:8080
+      API_URL: ${API_URL:-http://api:8080}
       NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS}
     ports:
       - "${PORT}:3000"
