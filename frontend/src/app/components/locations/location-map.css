@@ -1,0 +1,74 @@
+.location-map-shell {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgb(51 65 85 / 0.8);
+  border-radius: 0.75rem;
+  background: #0f172a;
+}
+
+.location-map-canvas {
+  width: 100%;
+  height: 28rem;
+  min-height: 22rem;
+  background: #0f172a;
+}
+
+.map-pick-hint,
+.map-error {
+  position: absolute;
+  z-index: 500;
+  top: 0.75rem;
+  left: 0.75rem;
+  max-width: min(28rem, calc(100% - 1.5rem));
+  border: 1px solid rgb(51 65 85 / 0.9);
+  border-radius: 0.5rem;
+  background: rgb(2 6 23 / 0.92);
+  padding: 0.5rem 0.75rem;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+}
+
+.map-error {
+  color: #fca5a5;
+}
+
+.coincident-picker {
+  position: absolute;
+  z-index: 600;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: min(24rem, calc(100% - 1.5rem));
+  border: 1px solid rgb(71 85 105);
+  border-radius: 0.75rem;
+  background: rgb(2 6 23 / 0.96);
+  padding: 1rem;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.35);
+}
+
+.coincident-picker > div > button {
+  color: #94a3b8;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.coincident-choice {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  color: #e2e8f0;
+  text-align: left;
+}
+
+.coincident-choice:hover {
+  background: #1e293b;
+}
+
+.coincident-choice span:last-child {
+  color: #94a3b8;
+  font-size: 0.7rem;
+}

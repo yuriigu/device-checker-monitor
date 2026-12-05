@@ -2,7 +2,9 @@ package br.checker.monitor.service;
 
 import br.checker.monitor.dto.PlaceAddressRequest;
 import br.checker.monitor.dto.PlaceRequest;
+import br.checker.monitor.enums.DeviceStatus;
 import br.checker.monitor.exception.BusinessRuleException;
+import br.checker.monitor.model.Device;
 import br.checker.monitor.model.Place;
 import br.checker.monitor.repository.DeviceRepository;
 import br.checker.monitor.repository.PlaceRepository;
@@ -45,8 +47,17 @@ class PlaceServiceTest {
 
     @Test
     void create_nomeJaExistente_lancaBusinessRuleException() {
-        when(placeRepository.existsByNameIgnoreCase("Matriz")).thenReturn(true);
-        PlaceRequest request = new PlaceRequest("Matriz", null, CIDR, ADDRESS);
+        when(placeRepository.existsByNormalizedName("Matriz")).thenReturn(true);
+        PlaceRequest request = request("Matriz", null);
+
+        assertThrows(br.checker.monitor.exception.PlaceNameConflictException.class, () -> placeService.create(request));
+
+        verify(placeRepository, never()).save(any());
+    }
+
+    @Test
+    void create_semEndereco_lancaBusinessRuleException() {
+        PlaceRequest request = new PlaceRequest("Matriz", null, CIDR, null, null, null);
 
         assertThrows(BusinessRuleException.class, () -> placeService.create(request));
 
@@ -54,21 +65,17 @@ class PlaceServiceTest {
     }
 
     @Test
-    void create_raizSemEndereco_lancaBusinessRuleException() {
-        PlaceRequest request = new PlaceRequest("Matriz", null, CIDR, null);
+    void create_filhoComEndereco_salvaPaiEEndereco() {
+        Place parent = place(1L, null);
+        when(placeRepository.findById(1L)).thenReturn(Optional.of(parent));
+        when(placeRepository.save(any(Place.class))).thenAnswer(inv -> inv.getArgument(0));
+        PlaceRequest request = request("Sala", 1L);
 
-        assertThrows(BusinessRuleException.class, () -> placeService.create(request));
+        Place created = placeService.create(request);
 
-        verify(placeRepository, never()).save(any());
-    }
-
-    @Test
-    void create_filhoComEndereco_lancaBusinessRuleException() {
-        PlaceRequest request = new PlaceRequest("Sala", 1L, CIDR, ADDRESS);
-
-        assertThrows(BusinessRuleException.class, () -> placeService.create(request));
-
-        verify(placeRepository, never()).save(any());
+        assertSame(parent, created.getParent());
+        assertNotNull(created.getAddress());
+        assertEquals("Rua A", created.getAddress().getStreet());
     }
 
     @Test
@@ -77,7 +84,7 @@ class PlaceServiceTest {
         Place b = place(2L, a);
         when(placeRepository.findById(1L)).thenReturn(Optional.of(a));
         when(placeRepository.findById(2L)).thenReturn(Optional.of(b));
-        PlaceRequest request = new PlaceRequest("A", 2L, CIDR, null);
+        PlaceRequest request = request("A", 2L);
 
         assertThrows(BusinessRuleException.class, () -> placeService.update(1L, request));
 
@@ -88,7 +95,7 @@ class PlaceServiceTest {
     void update_localComoPaiDeSiMesmo_lancaBusinessRuleException() {
         Place a = place(1L, null);
         when(placeRepository.findById(1L)).thenReturn(Optional.of(a));
-        PlaceRequest request = new PlaceRequest("A", 1L, CIDR, null);
+        PlaceRequest request = request("A", 1L);
 
         assertThrows(BusinessRuleException.class, () -> placeService.update(1L, request));
 
@@ -98,7 +105,7 @@ class PlaceServiceTest {
     @Test
     void create_raizValida_salvaComCidrEEndereco() {
         when(placeRepository.save(any(Place.class))).thenAnswer(inv -> inv.getArgument(0));
-        PlaceRequest request = new PlaceRequest("Matriz", null, CIDR, ADDRESS);
+        PlaceRequest request = request("Matriz", null);
 
         placeService.create(request);
 
@@ -110,6 +117,37 @@ class PlaceServiceTest {
         assertNotNull(saved.getAddress());
         assertEquals("Curitiba", saved.getAddress().getCity());
         assertSame(saved, saved.getAddress().getPlace());
+    }
+
+    @Test
+    void create_normalizesWhitespaceAndCoordinates() {
+        when(placeRepository.save(any(Place.class))).thenAnswer(inv -> inv.getArgument(0));
+        PlaceRequest request = new PlaceRequest(
+                "  Datacenter   Norte  ", null, CIDR, ADDRESS, -25.4, -49.2);
+
+        Place created = placeService.create(request);
+
+        assertEquals("Datacenter Norte", created.getName());
+        assertEquals(-25.4, created.getLatitude());
+        assertEquals(-49.2, created.getLongitude());
+    }
+
+    @Test
+    void nameAvailabilityUsesNormalizedName() {
+        when(placeRepository.existsByNormalizedName("Datacenter Norte")).thenReturn(true);
+
+        assertFalse(placeService.isNameAvailable(" Datacenter   Norte ", null));
+    }
+
+    @Test
+    void coordinatesForChildInheritsParentCoordinates() {
+        Place parent = place(1L, null);
+        parent.setLatitude(-25.4);
+        parent.setLongitude(-49.2);
+        Place child = place(2L, parent);
+
+        assertArrayEquals(new double[]{-25.4, -49.2}, placeService.coordinatesFor(child).orElseThrow());
+        assertTrue(placeService.coordinatesAreInherited(child));
     }
 
     @Test
@@ -130,5 +168,36 @@ class PlaceServiceTest {
         assertThrows(BusinessRuleException.class, () -> placeService.delete(1L));
 
         verify(placeRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void statusFor_onlineQuandoAlgumDispositivoEstaOnline() {
+        Device online = new Device();
+        online.setStatus(DeviceStatus.ONLINE);
+        Device offline = new Device();
+        offline.setStatus(DeviceStatus.OFFLINE);
+
+        assertEquals("ONLINE", placeService.statusFor(java.util.List.of(offline, online)));
+    }
+
+    @Test
+    void statusFor_warningTambemIndicaLocalOnline() {
+        Device warning = new Device();
+        warning.setStatus(DeviceStatus.WARNING);
+
+        assertEquals("ONLINE", placeService.statusFor(java.util.List.of(warning)));
+    }
+
+    @Test
+    void statusFor_offlineQuandoNaoHaDispositivosOnline() {
+        Device unknown = new Device();
+        unknown.setStatus(DeviceStatus.UNKNOWN);
+
+        assertEquals("OFFLINE", placeService.statusFor(java.util.List.of(unknown)));
+        assertEquals("OFFLINE", placeService.statusFor(java.util.List.of()));
+    }
+
+    private PlaceRequest request(String name, Long parentId) {
+        return new PlaceRequest(name, parentId, CIDR, ADDRESS, null, null);
     }
 }

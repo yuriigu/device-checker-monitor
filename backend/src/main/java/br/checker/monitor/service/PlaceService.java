@@ -1,23 +1,25 @@
 package br.checker.monitor.service;
 
 import br.checker.monitor.dto.PlaceAddressRequest;
+import br.checker.monitor.enums.DeviceStatus;
 import br.checker.monitor.exception.BusinessRuleException;
+import br.checker.monitor.exception.PlaceNameConflictException;
 import br.checker.monitor.exception.ResourceNotFoundException;
 import br.checker.monitor.dto.PlaceRequest;
+import br.checker.monitor.model.Device;
 import br.checker.monitor.model.Place;
 import br.checker.monitor.model.PlaceAddress;
 import br.checker.monitor.repository.DeviceRepository;
 import br.checker.monitor.repository.PlaceRepository;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Servico de lugares (places).
- *
- * <p>Aplica a regra de negocio: somente lugares "raiz" (parent_id == null)
- * podem ter um endereco fisico cadastrado em PlaceAddress.
  *
  * <p>Anotacao {@link Service}: indica ao Spring que esta e uma camada de servico (business logic).
  * O Spring cria um bean singleton gerenciado pelo contêiner IoC.
@@ -47,16 +49,12 @@ public class PlaceService {
     }
 
     /**
-     * Verifica se o lugar e raiz (nao tem lugar pai).
-     * Apenas lugares raiz podem ter endereco fisico.
+     * Mantém o endpoint de validação legado e confirma que o local tem endereço.
      */
     public void validateAddressRule(Long placeId) {
         Place place = findById(placeId);
-        if (!place.isRoot()) {
-            Long parentId = place.getParent() != null ? place.getParent().getId() : null;
-            throw new BusinessRuleException(
-                    "Somente lugares raiz (sem lugar pai) podem ter endereco fisico. " +
-                            "O lugar id=" + placeId + " tem parent_id=" + parentId);
+        if (place.getAddress() == null) {
+            throw new BusinessRuleException("O endereco do local e obrigatorio.");
         }
     }
 
@@ -64,13 +62,24 @@ public class PlaceService {
      * Verifica se o nome do local já está cadastrado no sistema.
      */
     private void validateNameAvailable(String name, Long currentId) {
-        String trimmed = name.trim();
+        String normalized = normalizeName(name);
         boolean taken = currentId == null
-                ? placeRepository.existsByNameIgnoreCase(trimmed)
-                : placeRepository.existsByNameIgnoreCaseAndIdNot(trimmed, currentId);
+                ? placeRepository.existsByNormalizedName(normalized)
+                : placeRepository.existsByNormalizedNameAndIdNot(normalized, currentId);
         if (taken) {
-            throw new BusinessRuleException("Ja existe um local com o nome: " + trimmed);
+            throw new PlaceNameConflictException("Já existe um local com esse nome.");
         }
+    }
+
+    private String normalizeName(String name) {
+        return name.strip().replaceAll("\\s+", " ");
+    }
+
+    public boolean isNameAvailable(String name, Long excludeId) {
+        String normalized = normalizeName(name);
+        return excludeId == null
+                ? !placeRepository.existsByNormalizedName(normalized)
+                : !placeRepository.existsByNormalizedNameAndIdNot(normalized, excludeId);
     }
 
     /**
@@ -88,35 +97,33 @@ public class PlaceService {
     }
 
     /**
-     * Aplica e valida o pai e o endereço do local.
+     * Aplica e valida o pai e o endereço obrigatório do local.
      */
     private void applyParentAndAddress(Place place, PlaceRequest request) {
         PlaceAddressRequest a = request.address();
+        if (a == null) {
+            throw new BusinessRuleException("O endereco do local e obrigatorio.");
+        }
         if (request.parentId() != null) {
-            if (a != null) {
-                throw new BusinessRuleException("Somente lugares raiz (sem lugar pai) podem ter endereco fisico.");
-            }
             Place parent = findById(request.parentId());
             validateNoCycle(place, parent);
             place.setParent(parent);
-            place.setAddress(null);
         } else {
-            if (a == null) {
-                throw new BusinessRuleException("Lugares raiz precisam de endereco.");
-            }
             place.setParent(null);
-            PlaceAddress address = place.getAddress();
-            if (address == null) {
-                address = new PlaceAddress();
-                address.setPlace(place);
-                place.setAddress(address);
-            }
-            address.setStreet(a.street());
-            address.setNumber(a.number());
-            address.setCity(a.city());
-            address.setState(a.state());
-            address.setZipCode(a.zipCode());
         }
+        PlaceAddress address = place.getAddress();
+        if (address == null) {
+            address = new PlaceAddress();
+            address.setPlace(place);
+            place.setAddress(address);
+        }
+        address.setStreet(a.street().trim());
+        address.setNumber(a.number() == null ? null : a.number().trim());
+        address.setCity(a.city().trim());
+        address.setState(a.state().trim());
+        address.setZipCode(a.zipCode() == null ? null : a.zipCode().trim());
+        place.setLatitude(request.latitude());
+        place.setLongitude(request.longitude());
     }
 
     /**
@@ -127,8 +134,8 @@ public class PlaceService {
 
         Place place = new Place();
 
-        place.setName(request.name().trim());
-        place.setCidr(request.cidr());
+        place.setName(normalizeName(request.name()));
+        place.setCidr(request.cidr().trim());
 
         applyParentAndAddress(place, request);
 
@@ -142,8 +149,8 @@ public class PlaceService {
         Place place = findById(id);
 
         validateNameAvailable(request.name(), id);
-        place.setName(request.name().trim());
-        place.setCidr(request.cidr());
+        place.setName(normalizeName(request.name()));
+        place.setCidr(request.cidr().trim());
 
         applyParentAndAddress(place, request);
 
@@ -156,6 +163,60 @@ public class PlaceService {
     @Transactional(readOnly = true)
     public List<Place> findAll() {
         return placeRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public String fullPathFor(Place place) {
+        List<String> names = new java.util.ArrayList<>();
+        Place current = place.getId() == null
+                ? place
+                : placeRepository.findById(place.getId()).orElse(place);
+        while (current != null) {
+            names.add(current.getName());
+            current = current.getParent();
+        }
+        java.util.Collections.reverse(names);
+        return String.join(" › ", names);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<double[]> coordinatesFor(Place place) {
+        Place current = place.getId() == null
+                ? place
+                : placeRepository.findById(place.getId()).orElse(place);
+        while (current != null) {
+            if (current.getLatitude() != null && current.getLongitude() != null) {
+                return Optional.of(new double[]{current.getLatitude(), current.getLongitude()});
+            }
+            current = current.getParent();
+        }
+        return Optional.empty();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean coordinatesAreInherited(Place place) {
+        return place.getLatitude() == null && coordinatesFor(place).isPresent();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Device> findDevicesByPlaceIds(Collection<Long> placeIds) {
+        if (placeIds.isEmpty()) {
+            return List.of();
+        }
+        return deviceRepository.findByPlaceIdInWithCategory(placeIds);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Device> findDevicesByPlaceId(Long placeId) {
+        return deviceRepository.findByPlaceIdInWithCategory(List.of(placeId));
+    }
+
+    public String statusFor(List<Device> devices) {
+        return devices.stream().anyMatch(device ->
+                        device.getStatus() == DeviceStatus.ONLINE
+                                || device.getStatus() == DeviceStatus.WARNING)
+                ? "ONLINE"
+                : "OFFLINE";
     }
 
     /**

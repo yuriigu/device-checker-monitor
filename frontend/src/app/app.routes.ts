@@ -7,6 +7,7 @@ import { ReportsComponent } from './components/reports/reports';
 import { UsersComponent } from './components/users/users';
 import { SettingsComponent } from './components/settings/settings';
 import { LoginComponent } from './components/login/login';
+import { LocationsComponent } from './components/locations/locations';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'dispositivos', component: DeviceForm},
   { path: 'regras', component: RulesComponent},
   { path: 'inventario', component: InventoryComponent},
+  { path: 'locais', component: LocationsComponent},
   { path: 'reports', component: ReportsComponent},
   { path: 'usuarios', component: UsersComponent},
   { path: 'settings', component: SettingsComponent},

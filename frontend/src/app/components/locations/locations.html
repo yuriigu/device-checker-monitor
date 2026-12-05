@@ -1,0 +1,514 @@
+<main class="min-h-full bg-slate-950 p-4 text-slate-100 md:p-8">
+  <div class="mx-auto flex max-w-7xl flex-col gap-6">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Rede · Inventário geográfico</p>
+        <h1 class="mt-1 text-3xl font-semibold">Locais</h1>
+        <p class="mt-1 max-w-3xl text-sm text-slate-400">
+          Organize filiais, andares e datacenters por endereço, hierarquia e faixa de rede.
+        </p>
+      </div>
+      <button type="button" (click)="openCreateForm()"
+        class="rounded-md bg-amber-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300">
+        + Cadastrar local
+      </button>
+    </header>
+
+    @if (successMessage()) {
+      <p role="status" class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300">
+        {{ successMessage() }}
+      </p>
+    }
+
+    <section aria-label="Filtros e resumo dos locais"
+      class="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900 p-4">
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="block">
+          <span class="text-xs font-medium text-slate-400">Hierarquia</span>
+          <select #parentFilter (change)="onParentFilterChange(parentFilter.value)"
+            class="mt-1 block min-w-48 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100">
+            <option value="">Todos os locais</option>
+            @for (place of facade.places(); track place.id) {
+              <option [value]="place.id">{{ place.fullPath }}</option>
+            }
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-xs font-medium text-slate-400">Status do local</span>
+          <select #statusFilter (change)="onStatusFilterChange(statusFilter.value)"
+            class="mt-1 block min-w-36 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100">
+            <option value="ALL">Todos</option>
+            <option value="ONLINE">Online</option>
+            <option value="OFFLINE">Offline</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <p><span class="text-slate-400">Locais visíveis:</span> <strong>{{ facade.visibleSummary().locations }}</strong></p>
+        <p class="text-emerald-300">{{ facade.visibleSummary().onlineLocations }} online</p>
+        <p class="text-slate-400">{{ facade.visibleSummary().offlineLocations }} offline</p>
+        <p class="text-sky-300" title="Soma apenas dispositivos diretamente vinculados aos locais visíveis">
+          {{ facade.visibleSummary().devices }} dispositivos diretos
+        </p>
+      </div>
+    </section>
+
+    @if (facade.loadError()) {
+      <p role="alert" class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+        {{ facade.loadError() }}
+        <button type="button" class="ml-2 underline" (click)="facade.load()">Tentar novamente</button>
+      </p>
+    }
+
+    @if (facade.isLoading()) {
+      <p class="rounded-xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">Carregando locais...</p>
+    } @else {
+      <section class="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(19rem,0.8fr)]">
+        <section class="min-w-0 rounded-xl border border-slate-800 bg-slate-900 p-3 sm:p-4">
+          <div class="relative mb-3">
+            <div class="flex flex-wrap gap-2">
+              <label class="min-w-48 flex-1">
+                <span class="sr-only">Buscar local, dispositivo ou endereço</span>
+                <input [formControl]="searchControl" type="search"
+                  placeholder="Buscar local, dispositivo ou endereço..."
+                  class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500" />
+              </label>
+              <button type="button" (click)="searchAddress()" [disabled]="searchControl.value.trim().length < 3 || geocodeLoading()"
+                class="rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50">
+                {{ geocodeLoading() ? 'Pesquisando...' : 'Buscar endereço no OSM' }}
+              </button>
+            </div>
+
+            @if (localSearchResults().length > 0) {
+              <ul class="search-results absolute left-0 top-full z-[700] mt-1 w-full max-w-xl rounded-lg border border-slate-700 bg-slate-950 p-1 shadow-xl">
+                @for (result of localSearchResults(); track result.kind + result.placeId + result.title) {
+                  <li>
+                    <button type="button" class="search-result" (click)="selectLocation(result.placeId)">
+                      <span>{{ result.kind === 'device' ? 'Dispositivo · ' : 'Local · ' }}{{ result.title }}</span>
+                      <span>{{ result.subtitle }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (geocodeResults().length > 0) {
+              <ul class="search-results absolute left-0 top-full z-[710] mt-1 w-full max-w-xl rounded-lg border border-sky-800 bg-slate-950 p-1 shadow-xl">
+                @for (result of geocodeResults(); track result.label) {
+                  <li>
+                    <button type="button" class="search-result" (click)="selectGeocodedAddress(result)">
+                      <span>Endereço OpenStreetMap</span>
+                      <span>{{ result.label }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+            @if (geocodeError()) {
+              <p role="alert" class="mt-2 text-xs text-red-300">{{ geocodeError() }}</p>
+            }
+            @if (geocodeNoResults() && !geocodeError()) {
+              <p role="status" class="mt-2 text-xs text-slate-400">Nenhum endereço encontrado no OpenStreetMap.</p>
+            }
+          </div>
+
+          <app-location-map
+            [places]="facade.visiblePlaces()"
+            [selectedLocationId]="facade.selectedLocationId()"
+            [focusCoordinates]="focusCoordinates()"
+            [coordinatePickEnabled]="isFormOpen() || coordinatePickMode()"
+            (locationSelected)="selectLocation($event)"
+            (coordinatesPicked)="onCoordinatesPicked($event)"
+          />
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Mapa © OpenStreetMap contributors</p>
+            <p>Coordenadas de filiais e salas podem ser herdadas do local pai.</p>
+          </div>
+        </section>
+
+        <aside class="min-w-0 rounded-xl border border-slate-800 bg-slate-900 p-5">
+          @if (facade.selectedLocation(); as selected) {
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Local selecionado</p>
+                <h2 class="mt-1 text-xl font-semibold text-white">{{ selected.name }}</h2>
+                <p class="mt-1 text-xs text-slate-400">{{ selected.fullPath }}</p>
+              </div>
+              <div class="flex flex-col items-end gap-2">
+                <span class="rounded-full border px-2.5 py-1 text-xs font-semibold"
+                  [ngClass]="selected.status === 'ONLINE'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                    : 'border-slate-600 bg-slate-800 text-slate-300'">
+                  {{ statusLabel(selected.status) }}
+                </span>
+                <button type="button" (click)="openEditForm(selected)"
+                  class="text-xs font-medium text-amber-300 hover:text-amber-200">Editar</button>
+              </div>
+            </div>
+
+            <dl class="mt-5 grid gap-3 border-y border-slate-800 py-4 text-sm">
+              <div>
+                <dt class="text-xs text-slate-500">Endereço</dt>
+                <dd class="mt-1 text-slate-200">{{ addressLabel(selected) }}</dd>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <dt class="text-xs text-slate-500">Faixa de rede</dt>
+                  <dd class="mt-1 font-mono text-slate-200">{{ selected.cidr }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-slate-500">Local pai</dt>
+                  <dd class="mt-1 text-slate-200">
+                    {{ parentName(selected) }}
+                  </dd>
+                </div>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-500">Coordenadas</dt>
+                <dd class="mt-1 text-slate-200">
+                  @if (selected.latitude !== null && selected.longitude !== null) {
+                    {{ selected.latitude }}, {{ selected.longitude }}
+                    <span class="text-xs text-slate-500">
+                      {{ selected.coordinatesInherited ? '· herdadas do local pai' : '· definidas neste local' }}
+                    </span>
+                  } @else {
+                    Não informadas
+                  }
+                </dd>
+              </div>
+            </dl>
+
+            <section class="mt-4">
+              <h3 class="text-sm font-semibold">Resumo operacional</h3>
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-lg bg-slate-950 p-3">
+                  <p class="text-lg font-semibold">{{ selected.deviceCount }}</p>
+                  <p class="text-[0.7rem] text-slate-500">diretos</p>
+                </div>
+                <div class="rounded-lg bg-emerald-950/40 p-3">
+                  <p class="text-lg font-semibold text-emerald-300">{{ selected.onlineDeviceCount }}</p>
+                  <p class="text-[0.7rem] text-slate-500">online</p>
+                </div>
+                <div class="rounded-lg bg-slate-800 p-3">
+                  <p class="text-lg font-semibold text-slate-300">{{ selected.offlineDeviceCount }}</p>
+                  <p class="text-[0.7rem] text-slate-500">offline</p>
+                </div>
+              </div>
+              <p class="mt-3 text-xs text-slate-400">
+                Incluindo descendentes: {{ selected.subtreeDeviceCount }} dispositivo(s) ·
+                {{ selected.subtreeOnlineDeviceCount }} online · {{ selected.subtreeOfflineDeviceCount }} offline
+              </p>
+              <p class="mt-3 text-xs text-slate-500">
+                Última atualização: {{ formatTimestamp(selected.lastStatusUpdate) }}
+              </p>
+            </section>
+
+            <section class="mt-5">
+              <h3 class="text-sm font-semibold">Dispositivos vinculados</h3>
+              @if (selected.devices.length === 0) {
+                <p class="mt-2 rounded-lg bg-slate-950 p-3 text-sm text-slate-500">
+                  Nenhum dispositivo diretamente vinculado a este local.
+                </p>
+              } @else {
+                <ul class="mt-2 divide-y divide-slate-800">
+                  @for (device of selected.devices; track device.id) {
+                    <li class="py-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <p class="truncate text-sm font-medium text-slate-200">{{ device.name }}</p>
+                          <p class="mt-0.5 text-xs text-slate-500">{{ device.ipAddress }}</p>
+                        </div>
+                        <span class="shrink-0 text-xs"
+                          [ngClass]="device.status === 'ONLINE' || device.status === 'WARNING'
+                            ? 'text-emerald-300' : 'text-slate-400'">
+                          {{ device.status }}
+                        </span>
+                      </div>
+                      <p class="mt-1 text-[0.7rem] text-slate-500">Visto: {{ formatTimestamp(device.lastSeenAt) }}</p>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          } @else {
+            <div class="flex min-h-64 flex-col items-center justify-center text-center">
+              <p class="text-sm font-medium text-slate-300">Selecione um local</p>
+              <p class="mt-2 max-w-xs text-xs text-slate-500">
+                Escolha um marcador no mapa ou uma seção da lista para consultar endereço, rede e dispositivos.
+              </p>
+            </div>
+          }
+        </aside>
+      </section>
+    }
+
+    <section aria-labelledby="location-list-title">
+      <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="location-list-title" class="text-xl font-semibold">Hierarquia de locais</h2>
+          <p class="mt-1 text-xs text-slate-500">
+            Cada contagem representa dispositivos diretamente vinculados, sem somar locais descendentes.
+          </p>
+        </div>
+        <span class="text-xs text-slate-500">{{ facade.visibleSummary().locations }} local(is) visível(is)</span>
+      </div>
+
+      @if (facade.isLoading()) {
+        <p class="rounded-xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">Carregando locais...</p>
+      } @else if (facade.treeRows().length === 0) {
+        <p class="rounded-xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">
+          Nenhum local corresponde aos filtros atuais.
+        </p>
+      } @else {
+        <div class="space-y-2">
+          @for (row of facade.treeRows(); track row.place.id) {
+            <article [id]="'location-row-' + row.place.id"
+              [style.margin-left.px]="row.depth * 18"
+              class="rounded-xl border bg-slate-900 p-4 transition-colors"
+              [ngClass]="facade.selectedLocationId() === row.place.id
+                ? 'border-amber-400/70 shadow-lg shadow-amber-950/20'
+                : 'border-slate-800'">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-2">
+                  @if (hasChildren(row.place.id)) {
+                    <button type="button" [attr.aria-expanded]="isExpanded(row.place.id)"
+                      [attr.aria-label]="(isExpanded(row.place.id) ? 'Recolher ' : 'Expandir ') + row.place.name"
+                      (click)="toggleExpanded(row.place.id)"
+                      class="grid h-8 w-8 shrink-0 place-items-center rounded-md text-slate-300 hover:bg-slate-800">
+                      {{ isExpanded(row.place.id) ? '−' : '+' }}
+                    </button>
+                  } @else {
+                    <span class="h-8 w-8 shrink-0"></span>
+                  }
+                  <button type="button" class="min-w-0 text-left" (click)="selectLocation(row.place.id)">
+                    <span class="block truncate font-semibold text-slate-100">{{ row.place.name }}</span>
+                    <span class="block truncate text-xs text-slate-500">{{ row.place.fullPath }}</span>
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+                  <span class="rounded-full border px-2 py-1 text-[0.7rem] font-semibold"
+                    [ngClass]="row.place.status === 'ONLINE'
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                      : 'border-slate-700 bg-slate-800 text-slate-300'">
+                    {{ statusLabel(row.place.status) }}
+                  </span>
+                  <span class="text-xs text-slate-400">{{ row.place.deviceCount }} diretos</span>
+                  <span class="text-xs text-emerald-300">{{ row.place.onlineDeviceCount }} online</span>
+                  <span class="text-xs text-slate-500">{{ row.place.offlineDeviceCount }} offline</span>
+                  @if (row.place.subtreeDeviceCount > row.place.deviceCount) {
+                    <span class="text-xs text-sky-300" title="Inclui dispositivos dos locais descendentes">
+                      {{ row.place.subtreeDeviceCount }} no ramo · {{ row.place.subtreeOnlineDeviceCount }} online ·
+                      {{ row.place.subtreeOfflineDeviceCount }} offline
+                    </span>
+                  }
+                  <button type="button" (click)="selectLocation(row.place.id)"
+                    class="text-xs font-medium text-sky-300 hover:text-sky-200">Localizar</button>
+                  <button type="button" (click)="openEditForm(row.place)"
+                    class="text-xs font-medium text-amber-300 hover:text-amber-200">Editar</button>
+                </div>
+              </div>
+
+              @if (isExpanded(row.place.id)) {
+                <div class="mt-4 border-t border-slate-800 pt-4">
+                  <div class="grid gap-3 text-sm md:grid-cols-3">
+                    <p><span class="text-slate-500">Endereço:</span> {{ addressLabel(row.place) }}</p>
+                    <p><span class="text-slate-500">CIDR:</span> <span class="font-mono">{{ row.place.cidr }}</span></p>
+                    <p><span class="text-slate-500">Coordenadas:</span>
+                      @if (row.place.latitude !== null && row.place.longitude !== null) {
+                        {{ row.place.latitude }}, {{ row.place.longitude }}
+                        {{ row.place.coordinatesInherited ? '(herdadas)' : '(diretas)' }}
+                      } @else {
+                        Não informadas
+                      }
+                    </p>
+                  </div>
+                  <p class="mt-2 text-xs text-slate-500">Caminho: {{ row.place.fullPath }}</p>
+                  @if (row.place.devices.length === 0) {
+                    <p class="mt-3 text-sm text-slate-500">Nenhum dispositivo diretamente vinculado.</p>
+                  } @else {
+                    <ul class="mt-3 divide-y divide-slate-800">
+                      @for (device of row.place.devices; track device.id) {
+                        <li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                          <span>{{ device.name }} <span class="text-slate-500">· {{ device.ipAddress }}</span></span>
+                          <span class="text-xs" [ngClass]="device.status === 'ONLINE' || device.status === 'WARNING'
+                            ? 'text-emerald-300' : 'text-slate-400'">
+                            {{ device.status }} · {{ formatTimestamp(device.lastSeenAt) }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                  <div class="mt-4 flex flex-wrap gap-3">
+                    <button type="button" (click)="selectLocation(row.place.id)"
+                      class="rounded-md border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800">
+                      Localizar no mapa e abrir detalhes
+                    </button>
+                    <button type="button" (click)="openEditForm(row.place)"
+                      class="rounded-md border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800">
+                      Editar local
+                    </button>
+                  </div>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  @if (isFormOpen()) {
+    <div class="fixed inset-0 z-[1000]">
+      <button type="button" aria-label="Fechar cadastro de local"
+        class="absolute inset-0 h-full w-full cursor-default bg-slate-950/70 backdrop-blur-[2px]"
+        (click)="closeForm()"></button>
+      <aside role="dialog" aria-modal="true" aria-labelledby="location-form-title"
+        class="absolute right-0 top-0 h-full w-full max-w-xl overflow-y-auto border-l border-slate-700 bg-slate-900 p-5 shadow-2xl sm:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Gestão de rede</p>
+            <h2 id="location-form-title" class="mt-1 text-2xl font-semibold">
+              {{ editedLocationId === null ? 'Cadastrar local' : 'Editar local' }}
+            </h2>
+            <p class="mt-1 text-sm text-slate-400">Nome, endereço e CIDR são obrigatórios.</p>
+          </div>
+          <button type="button" aria-label="Fechar" [disabled]="facade.isSaving()" (click)="closeForm()"
+            class="rounded-md px-2 py-1 text-xl text-slate-400 hover:bg-slate-800">×</button>
+        </div>
+
+        <form class="mt-6 space-y-5" [formGroup]="locationForm" (ngSubmit)="onSubmit()" novalidate>
+          <label class="block">
+            <span class="text-xs font-medium text-slate-300">Nome do local *</span>
+            <input formControlName="name" type="text" autocomplete="organization"
+              class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-400 focus:outline-none" />
+            @if (locationForm.controls.name.pending) {
+              <span class="mt-1 block text-xs text-slate-400">Verificando disponibilidade...</span>
+            }
+            @if (isFieldInvalid(locationForm.controls.name)) {
+              <span class="mt-1 block text-xs text-red-300">{{ fieldError(locationForm.controls.name, 'name') }}</span>
+            }
+          </label>
+
+          <section>
+            <label class="block">
+              <span class="text-xs font-medium text-slate-300">Local pai (opcional)</span>
+              <input [formControl]="parentSearchControl" type="search" placeholder="Buscar na hierarquia..."
+                class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500" />
+            </label>
+            <select formControlName="parentId"
+              class="mt-2 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100">
+              <option [ngValue]="null">Nenhum (local raiz)</option>
+              @for (place of parentOptions; track place.id) {
+                <option [ngValue]="place.id">{{ place.fullPath }}</option>
+              }
+            </select>
+            @if (editedLocationId !== null) {
+              <p class="mt-1 text-xs text-slate-500">O próprio local e seus descendentes não podem ser selecionados.</p>
+            }
+          </section>
+
+          <label class="block">
+            <span class="text-xs font-medium text-slate-300">Faixa de rede (CIDR) *</span>
+            <input formControlName="cidr" type="text" placeholder="10.0.0.0/16 ou 2001:db8::/32"
+              class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2.5 font-mono text-sm text-slate-100 placeholder:text-slate-500" />
+            @if (isFieldInvalid(locationForm.controls.cidr)) {
+              <span class="mt-1 block text-xs text-red-300">{{ fieldError(locationForm.controls.cidr, 'cidr') }}</span>
+            }
+          </label>
+
+          <section class="border-t border-slate-800 pt-4">
+            <h3 class="text-sm font-semibold text-slate-200">Endereço *</h3>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <label class="block sm:col-span-2">
+                <span class="text-xs font-medium text-slate-300">Rua / endereço *</span>
+                <input formControlName="street" type="text" autocomplete="street-address"
+                  class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+                @if (isFieldInvalid(locationForm.controls.street)) {
+                  <span class="mt-1 block text-xs text-red-300">{{ fieldError(locationForm.controls.street, 'address') }}</span>
+                }
+              </label>
+              <label class="block">
+                <span class="text-xs font-medium text-slate-300">Número</span>
+                <input formControlName="number" type="text" autocomplete="address-line2"
+                  class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+              </label>
+              <label class="block">
+                <span class="text-xs font-medium text-slate-300">CEP</span>
+                <input formControlName="zipCode" type="text" autocomplete="postal-code"
+                  class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+              </label>
+              <label class="block">
+                <span class="text-xs font-medium text-slate-300">Cidade *</span>
+                <input formControlName="city" type="text" autocomplete="address-level2"
+                  class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+                @if (isFieldInvalid(locationForm.controls.city)) {
+                  <span class="mt-1 block text-xs text-red-300">{{ fieldError(locationForm.controls.city, 'address') }}</span>
+                }
+              </label>
+              <label class="block">
+                <span class="text-xs font-medium text-slate-300">Estado *</span>
+                <input formControlName="state" type="text" autocomplete="address-level1"
+                  class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+                @if (isFieldInvalid(locationForm.controls.state)) {
+                  <span class="mt-1 block text-xs text-red-300">{{ fieldError(locationForm.controls.state, 'address') }}</span>
+                }
+              </label>
+            </div>
+          </section>
+
+          <section class="border-t border-slate-800 pt-4">
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 class="text-sm font-semibold text-slate-200">Posição geográfica</h3>
+              <span class="text-xs text-slate-500">Opcional</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">
+              Clique no mapa ou informe as coordenadas. Sem posição, o endereço continua sendo salvo.
+            </p>
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <label class="block">
+                <span class="text-xs font-medium text-slate-300">Latitude</span>
+                <input formControlName="latitude" type="number" min="-90" max="90" step="any"
+                  class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+              </label>
+              <label class="block">
+                <span class="text-xs font-medium text-slate-300">Longitude</span>
+                <input formControlName="longitude" type="number" min="-180" max="180" step="any"
+                  class="mt-1 block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+              </label>
+            </div>
+            <button type="button" (click)="startCoordinatePick()"
+              class="mt-3 rounded-md border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
+              Escolher posição no mapa
+            </button>
+            @if (locationForm.errors?.['coordinatePair'] && (locationForm.touched || locationForm.dirty)) {
+              <span class="mt-1 block text-xs text-red-300">
+                {{ fieldError(locationForm, 'coordinate') }}
+              </span>
+            }
+            @if (editedLocation?.coordinatesInherited) {
+              <p class="mt-2 text-xs text-slate-500">Este local usa as coordenadas do pai. Deixe os campos vazios para manter essa herança.</p>
+            }
+          </section>
+
+          @if (submitError()) {
+            <p role="alert" class="rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+              {{ submitError() }}
+            </p>
+          }
+
+          <div class="sticky bottom-0 flex gap-3 border-t border-slate-800 bg-slate-900 py-4">
+            <button type="button" [disabled]="facade.isSaving()" (click)="closeForm()"
+              class="flex-1 rounded-md border border-slate-700 px-4 py-2.5 text-sm text-slate-200 hover:bg-slate-800">
+              Cancelar
+            </button>
+            <button type="submit" [disabled]="isSavingDisabled"
+              class="flex-1 rounded-md bg-amber-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-300 disabled:cursor-wait disabled:opacity-50">
+              {{ facade.isSaving() ? 'Salvando...' : editedLocationId === null ? 'Cadastrar local' : 'Salvar alterações' }}
+            </button>
+          </div>
+        </form>
+      </aside>
+    </div>
+  }
+</main>
