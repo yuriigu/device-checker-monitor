@@ -17,6 +17,9 @@ aside::-webkit-scrollbar-thumb:hover {
 
 :host {
   display: block;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   width: 17.5rem;
   height: 100vh;
   height: 100dvh;

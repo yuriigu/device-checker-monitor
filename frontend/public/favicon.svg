@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="#fbbf24" />
+  <text
+    x="32"
+    y="48"
+    fill="#020617"
+    font-family="system-ui, sans-serif"
+    font-size="46"
+    font-weight="700"
+    text-anchor="middle"
+  >D</text>
+</svg>
