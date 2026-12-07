@@ -17,5 +17,113 @@ aside::-webkit-scrollbar-thumb:hover {
 
 :host {
   display: block;
-  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 17.5rem;
+  height: 100vh;
+  height: 100dvh;
+  flex: 0 0 17.5rem;
+  transition: width 180ms ease, flex-basis 180ms ease, transform 180ms ease;
+}
+
+:host(.collapsed) {
+  width: 4.5rem;
+  flex-basis: 4.5rem;
+}
+
+:host(.collapsed) aside {
+  padding-inline: 0.5rem;
+}
+
+:host(.collapsed) .sidebar-copy,
+:host(.collapsed) .sidebar-section-title,
+:host(.collapsed) .sidebar-environment {
+  display: none;
+}
+
+:host(.collapsed) nav a,
+:host(.collapsed) nav a > div {
+  justify-content: center;
+}
+
+:host(.collapsed) nav a {
+  padding-inline: 0.5rem;
+}
+
+:host(.collapsed) .sidebar-profile {
+  justify-content: center;
+  padding: 0.5rem;
+}
+
+:host(.collapsed) .sidebar-brand-row,
+:host(.collapsed) .sidebar-logout {
+  justify-content: center;
+}
+
+:host(.collapsed) .sidebar-logout {
+  padding-inline: 0.5rem;
+}
+
+@media (max-width: 1023px) {
+  :host {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(17.5rem, calc(100vw - 3rem));
+    flex: 0 0 min(17.5rem, calc(100vw - 3rem));
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 180ms ease, visibility 0s linear 180ms;
+  }
+
+  :host(.mobile-open) {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 180ms ease, visibility 0s;
+  }
+
+  :host(.collapsed) {
+    width: min(17.5rem, calc(100vw - 3rem));
+    flex-basis: min(17.5rem, calc(100vw - 3rem));
+  }
+
+  :host(.collapsed) aside {
+    padding-inline: 1rem;
+  }
+
+  :host(.collapsed) .sidebar-copy,
+  :host(.collapsed) .sidebar-section-title {
+    display: revert;
+  }
+
+  :host(.collapsed) .sidebar-environment {
+    display: flex;
+  }
+
+  :host(.collapsed) .sidebar-brand-row,
+  :host(.collapsed) nav a,
+  :host(.collapsed) nav a > div,
+  :host(.collapsed) .sidebar-profile,
+  :host(.collapsed) .sidebar-logout {
+    justify-content: flex-start;
+  }
+
+  :host(.collapsed) nav a {
+    padding-inline: 0.75rem;
+  }
+
+  :host(.collapsed) .sidebar-profile {
+    padding: 1rem;
+  }
+
+  :host(.collapsed) .sidebar-logout {
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
 }

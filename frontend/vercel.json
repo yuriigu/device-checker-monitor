@@ -2,8 +2,12 @@
   "outputDirectory": "dist/device-checker-front/browser",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://device-checker-monitor-api.onrender.com/api/:path*"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/index.csr.html"
     }
   ]
 }

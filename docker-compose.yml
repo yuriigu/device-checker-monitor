@@ -38,7 +38,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
     ports:
-      - "8081:8080"
+      - "3000:3000"
     networks:
       - app-network
     container_name: dcm-api
@@ -52,14 +52,15 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      network: ${BUILD_NETWORK:-default}
     depends_on:
       - api
     environment:
       PORT: ${PORT}
-      API_URL: http://api:8080
+      API_URL: ${API_URL:-http://api:3000}
       NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS}
     ports:
-      - "${PORT}:3000"
+      - "${PORT}:3001"
     networks:
       - app-network
     container_name: dcm-web

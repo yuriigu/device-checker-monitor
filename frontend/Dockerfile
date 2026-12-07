@@ -5,7 +5,7 @@ FROM node:22-alpine AS builder
 
 WORKDIR /build
 
-ARG API_URL=http://localhost:8080
+ARG API_URL=http://localhost:3000
 ENV API_URL=${API_URL}
 
 # Copia arquivos de dependência primeiro (cache de layer)
@@ -29,9 +29,9 @@ COPY --from=builder /build/package.json package.json
 COPY --from=builder /build/node_modules node_modules
 
 # Porta exposta pelo servidor Express/SSR
-EXPOSE 3000
+EXPOSE 3001
 
-ENV PORT=3000
-ENV API_URL=http://localhost:8080
+ENV PORT=3001
+ENV API_URL=http://localhost:3000
 
 CMD ["node", "dist/device-checker-front/server/server.mjs"]
