@@ -1,0 +1,45 @@
+:root {
+  /* Surfaces */
+  --dcm-bg-page: #020617;
+  --dcm-bg-card: #0f172a;
+  --dcm-bg-subtle: rgba(2, 6, 23, 0.5);
+  --dcm-bg-control: #020617;
+
+  /* Borders */
+  --dcm-border-default: #1e293b;
+  --dcm-border-hover: #334155;
+  --dcm-border-stale: rgba(245, 158, 11, 0.45);
+
+  /* Text */
+  --dcm-text-primary: #ffffff;
+  --dcm-text-secondary: #cbd5e1;
+  --dcm-text-muted: #94a3b8;
+
+  /* Semantic Accents */
+  --dcm-accent: #fbbf24;
+  --dcm-success: #34d399;
+  --dcm-warning: #fbbf24;
+  --dcm-danger: #f87171;
+  --dcm-neutral: #94a3b8;
+
+  /* Layout & Spacing */
+  --dcm-container-max: 1216px;
+  --dcm-container-pad-x: 32px;
+  --dcm-space-section: 24px;
+  --dcm-space-kpi: 16px;
+  --dcm-pad-kpi: 20px;
+  --dcm-pad-card: 24px;
+
+  /* Typography */
+  --dcm-font-kicker: 10px;
+  --dcm-font-title: 28px;
+  --dcm-font-card-title: 16px;
+  --dcm-font-body: 13px;
+  --dcm-font-meta: 12px;
+  --dcm-font-badge: 11px;
+
+  /* Icons & Indicators */
+  --dcm-icon-card: 16px;
+  --dcm-icon-link: 14px;
+  --dcm-dot-status: 8px;
+}

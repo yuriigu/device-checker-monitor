@@ -57,6 +57,16 @@ Passos rápidos
 
 > Observação: [Outra observação relevante, se necessário]
 
+Neon PostgreSQL
+===============
+
+O backend Spring Boot usa o driver PostgreSQL JDBC já declarado no Maven. Para
+conectar ao Neon, autentique com `neon login` e execute `neon deploy` na raiz
+do projeto. O CLI grava `DATABASE_URL` no `.env`; o backend carrega esse arquivo
+localmente e o Docker Compose repassa a variável à API. A aplicação converte a
+URL PostgreSQL do Neon para o formato JDBC e usa o pool padrão do Spring Boot.
+
+Os arquivos `.env` e `.env.local` são locais e não devem ser enviados ao Git.
 
 Guia para contribuição
 ======================

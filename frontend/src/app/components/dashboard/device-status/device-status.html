@@ -1,0 +1,114 @@
+<section
+  aria-label="Estado dos dispositivos"
+  class="flex min-h-[302px] flex-col justify-between rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-xl"
+  [class.border-amber-500/40]="state.stale"
+>
+  <!-- Topo -->
+  <div>
+    <div class="flex items-center gap-2">
+      <h2 class="text-base font-semibold">Estado dos dispositivos</h2>
+      @if (state.stale) {
+        <span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-300">
+          Desatualizado
+        </span>
+      }
+    </div>
+    @if (state.data; as data) {
+      <p class="mt-1 text-xs text-slate-400">
+        Fotografia atual: {{ formatNumber(data.total) }} ativo(s) em {{ formatNumber(data.unitCount) }} unidade(s)
+      </p>
+    } @else {
+      <p class="mt-1 text-xs text-slate-400">Distribuição operacional em tempo real</p>
+    }
+  </div>
+
+  <!-- Centro: rosca à esquerda, legenda à direita -->
+  @if (state.loading) {
+    <div class="my-4 flex items-center gap-6" aria-busy="true">
+      <div class="h-[140px] w-[140px] animate-pulse rounded-full bg-slate-800"></div>
+      <div class="flex-1 space-y-3">
+        <div class="h-4 w-28 animate-pulse rounded bg-slate-800"></div>
+        <div class="h-4 w-24 animate-pulse rounded bg-slate-800"></div>
+        <div class="h-4 w-20 animate-pulse rounded bg-slate-800"></div>
+      </div>
+    </div>
+  } @else if (state.error && !state.data) {
+    <div class="my-4 rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-center">
+      <p class="text-sm font-medium text-red-400">{{ state.error }}</p>
+    </div>
+  } @else if (!state.data || state.data.total === 0) {
+    <div class="my-4 rounded-lg border border-slate-700/60 bg-slate-950/40 p-4 text-center">
+      <p class="text-sm font-medium text-slate-300">Sem dados disponíveis</p>
+      <p class="mt-1 text-xs text-slate-400">Nenhum dispositivo encontrado para a unidade selecionada.</p>
+    </div>
+  } @else {
+    <div class="my-4 flex flex-wrap items-center justify-between gap-5">
+      <!-- Rosca com percentual central -->
+      <div class="relative h-[148px] w-[148px] shrink-0">
+        <canvas
+          #donutCanvas
+          role="img"
+          [attr.aria-label]="
+            'Distribuição de estado: ' +
+            formatPercent(state.data.onlinePercent) +
+            ' online'
+          "
+        ></canvas>
+        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span class="text-xl font-bold text-white">
+            {{ formatPercent(state.data.onlinePercent) }}
+          </span>
+          <span class="text-xs uppercase tracking-wider text-slate-400">Online</span>
+        </div>
+      </div>
+
+      <!-- Legenda textual com quantidades -->
+      <ul class="flex-1 space-y-2.5 text-sm">
+        <li class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 text-slate-200">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            Online
+          </span>
+          <span class="font-semibold text-white">{{ formatNumber(state.data.online) }}</span>
+        </li>
+        <li class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 text-slate-200">
+            <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+            Atenção
+          </span>
+          <span class="font-semibold text-white">{{ formatNumber(state.data.warning) }}</span>
+        </li>
+        <li class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 text-slate-200">
+            <span class="h-2 w-2 rounded-full bg-red-400"></span>
+            Offline
+          </span>
+          <span class="font-semibold text-white">{{ formatNumber(state.data.offline) }}</span>
+        </li>
+        @if (state.data.unknown > 0) {
+          <li class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 text-slate-400">
+              <span class="h-2 w-2 rounded-full bg-slate-500"></span>
+              Sem coleta
+            </span>
+            <span class="font-semibold text-slate-300">{{ formatNumber(state.data.unknown) }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <!-- Base: link para mapa / listagem de infraestrutura -->
+  <div class="border-t border-slate-700/60 pt-3">
+    <a
+      routerLink="/dispositivos"
+      [queryParams]="selectedPlaceId !== null ? { placeId: selectedPlaceId } : null"
+      class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 -mx-2 text-xs font-medium text-amber-400 transition hover:bg-slate-800/60 hover:text-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+    >
+      Abrir mapa de infraestrutura
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+    </a>
+  </div>
+</section>

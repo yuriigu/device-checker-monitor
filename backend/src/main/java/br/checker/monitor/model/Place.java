@@ -1,6 +1,7 @@
 package br.checker.monitor.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
@@ -9,9 +10,6 @@ import java.util.Objects;
  * <p>Um local físico (predio, sala, setor) com suporte a hierarquia autorrelacionada:
  * um lugar pode ter um lugar pai ({@code parent_id}), permitindo estruturas como
  * "Predio A > Sala 101 > Armario 5".
- *
- * <p>Regra de negócio: apenas lugares "raiz" ({@code parent_id == null})
- * podem ter um endereço físico cadastrado em {@link PlaceAddress}.
  *
  * <p>Anotações:
  * <ul>
@@ -35,15 +33,32 @@ public class Place {
     @JoinColumn(name = "parent_id")
     private Place parent;
 
-    @OneToOne(mappedBy = "place", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = true)
+    @OneToOne(mappedBy = "place", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = true, orphanRemoval = true)
     private PlaceAddress address;
 
-    public Place() {
+    @Column(name = "cidr", nullable = false, length = 49)
+    private String cidr;
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "sla_target", nullable = false, precision = 5, scale = 2)
+    private BigDecimal slaTarget = new BigDecimal("99.50");
+
+    public Place(String cidr) {
+        this.cidr = cidr;
     }
 
-    public Place(String name, Place parent) {
+    public Place(String name, Place parent, String cidr) {
         this.name = name;
         this.parent = parent;
+        this.cidr = cidr;
+    }
+
+    public Place() {
     }
 
     public Long getId() {
@@ -78,10 +93,39 @@ public class Place {
         this.address = address;
     }
 
-    /**
-     * Indica se este lugar é raiz, ou seja, não possui lugar pai.
-     * Apenas lugares raiz podem ter endereço físico.
-     */
+    public String getCidr() {
+        return cidr;
+    }
+
+    public void setCidr(String cidr) {
+        this.cidr = cidr;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public BigDecimal getSlaTarget() {
+        return slaTarget;
+    }
+
+    public void setSlaTarget(BigDecimal slaTarget) {
+        this.slaTarget = slaTarget;
+    }
+
+    /** Indica se este lugar é raiz, ou seja, não possui lugar pai. */
     public boolean isRoot() {
         return parent == null;
     }

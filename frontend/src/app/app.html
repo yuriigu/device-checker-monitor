@@ -1,16 +1,44 @@
-<div class="flex h-screen bg-gray-100 overflow-hidden">
+@if (showSidebar()) {
+  <div class="app-shell" [class.mobile-drawer-open]="mobileSidebarOpen()">
+    @if (mobileSidebarOpen()) {
+      <button
+        type="button"
+        class="sidebar-backdrop"
+        aria-label="Fechar menu de navegação"
+        (click)="closeMobileSidebar()"
+      ></button>
+    }
 
-  <!-- Coluna da Esquerda: A Sidebar fixa -->
-  <app-sidebar class="w-84 h-full flex flex-col shrink-0"></app-sidebar>
+    <app-sidebar
+      [collapsed]="sidebarCollapsed()"
+      [class.mobile-open]="mobileSidebarOpen()"
+      (navigationSelected)="closeMobileSidebar()"
+    />
 
-  <!-- Coluna da Direita: Conteúdo Principal que se expande e faz scroll se necessário -->
-  <main class="flex-1 flex flex-col overflow-y-auto">
+    <main class="app-main">
+      <header class="app-toolbar">
+        <button
+          type="button"
+          class="sidebar-toggle"
+          [attr.aria-label]="sidebarToggleLabel()"
+          [attr.aria-expanded]="sidebarExpanded()"
+          aria-controls="primary-navigation"
+          (click)="toggleSidebar()"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <span class="app-toolbar-title">DCM · Monitoramento</span>
+      </header>
 
-    <!-- Área onde o formulário ou as secções futuras vão aparecer -->
-    <div class="p-8 flex-1">
-      <router-outlet></router-outlet>
-    </div>
-
-  </main>
-
-</div>
+      <div class="app-content">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+} @else {
+  <div class="auth-shell">
+    <router-outlet></router-outlet>
+  </div>
+}

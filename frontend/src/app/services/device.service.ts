@@ -1,20 +1,24 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
+
 export class DeviceService {
   private readonly http = inject(HttpClient);
 
-  // URL relativa: o navegador chama http://localhost:4000/api/devices (mesma origem do web container)
-  // e o Express/SSR faz proxy para http://api:8080 via rede Docker.
-  private readonly apiUrl = '/api/devices';
+  private readonly apiUrl = `${environment.apiUrl}/devices`;
 
   constructor() {}
 
   createDevice(deviceData: any): Observable<any> {
     return this.http.post<any>(this.apiUrl, deviceData);
+  }
+
+  getDevices(): Observable<any> {
+    return this.http.get<any>(this.apiUrl);
   }
 }

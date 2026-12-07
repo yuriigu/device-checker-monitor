@@ -1,8 +1,7 @@
 package br.checker.monitor.model;
 
 import jakarta.persistence.*;
-import java.util.Objects;
-
+import br.checker.monitor.enums.RoleType;
 
 @Entity
 @Table(name = "users")
@@ -18,12 +17,15 @@ public class User {
     @Column(name = "email", length = 255, unique = true)
     private String email;
 
+    @Column(name = "phone", length = 30, unique = true)
+    private String phone;
+
     @Column(name = "password", length = 255)
     private String password;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_role", nullable = false)
-    private Role role;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
+    private RoleType role;
 
     public User() {
 
@@ -55,17 +57,25 @@ public class User {
         this.email = email;
     }
 
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
     public String getPassword() { return password; }
 
     public void setPassword(String password) {
         this.password = password;
     }
 
-    public Role getRole() {
+    public RoleType getRole() {
         return role;
     }
 
-    public void setRole(Role role) {
+    public void setRole(RoleType role) {
         this.role = role;
     }
 

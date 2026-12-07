@@ -1,0 +1,35 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class RulesService {
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl = `${environment.apiUrl}/rules`;
+
+  constructor() {}
+
+  createRule(ruleData: any): Observable<any> {
+    return this.http.post<any>(this.apiUrl, ruleData);
+  }
+
+  getRules(): Observable<RuleSummary[]> {
+    return this.http.get<RuleSummary[]>(this.apiUrl);
+  }
+}
+
+export interface RuleSummary{
+  id: number;
+  name: string;
+  occurrence: string;
+  severity: string;
+  applyToAll: boolean;
+  requester: string;
+}
+
+
+

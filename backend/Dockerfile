@@ -29,7 +29,8 @@ WORKDIR /app
 COPY --from=builder /build/target/*.jar app.jar
 
 # Porta exposta pelo Spring Boot
-EXPOSE 8080
+EXPOSE 3000
+ENV SERVER_PORT=3000
 
 # Variáveis com valores padrão (podem ser sobrescritas pelo compose/.env)
 ENV SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/device_checker

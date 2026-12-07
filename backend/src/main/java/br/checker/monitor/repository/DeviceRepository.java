@@ -2,13 +2,18 @@ package br.checker.monitor.repository;
 
 import br.checker.monitor.model.Device;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.util.Collection;
+import java.util.List;
 
 /**
  * Repositório de dados para a entidade {@link Device} (tabela devices).
  *
  * <p>A classe esquelética existente foi convertida em uma {@code interface} estendendo
- * {@link JpaRepository<Device, Long>}, assim o Spring Data JPA fornece automaticamente
+ * {@link JpaRepository}, assim o Spring Data JPA fornece automaticamente
  * todos os métodos CRUD padrão.
  *
  * <p>Adicionamos um método de consulta derivado (query method):
@@ -37,4 +42,17 @@ public interface DeviceRepository extends JpaRepository<Device, Long> {
      * @return o dispositivo com esse IP, ou null se não existir
      */
     Device findByIpAddress(String ipAddress);
+
+    /**
+     * Lista todos os dispositivos associados a um determinado local.
+     *
+     * @param placeId ID do local
+     * @return lista de dispositivos pertencentes ao local
+     */
+    List<Device> findByPlaceId(Long placeId);
+
+    boolean existsByPlaceId(Long placeId);
+
+    @Query("SELECT d FROM Device d LEFT JOIN FETCH d.category LEFT JOIN FETCH d.place WHERE d.place.id IN :placeIds")
+    List<Device> findByPlaceIdInWithCategory(@Param("placeIds") Collection<Long> placeIds);
 }
