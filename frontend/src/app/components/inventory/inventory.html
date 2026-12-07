@@ -4,7 +4,7 @@
     <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
       Inventário
     </p>
-    <h1 class="mt-1 text-3xl font-semibold">Inventário de Dispositivos</h1>
+    <h1 class="mt-1 text-3xl font-semibold">Inventário </h1>
     <p class="mt-1 text-sm text-slate-400">
       Acompanhe dispositivos, relatórios e usuários para monitoramento de ativos.
     </p>
@@ -20,7 +20,7 @@
           Total de dispositivos cadastrados no sistema.
         </p>
         <div class="mt-6 flex items-baseline gap-2">
-          <span class="text-4xl font-bold text-amber-400">{{ devices.length }}</span>
+          <span class="text-4xl font-bold text-amber-400">{{ devices().length }}</span>
           <span class="text-sm text-slate-500">ativos</span>
         </div>
       </section>
@@ -39,7 +39,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let device of devices"
+              <tr *ngFor="let device of devices()"
                   class="border-b border-slate-800/60 hover:bg-slate-800/50 transition">
                 <td class="py-3 text-sm text-slate-200">{{ device.name }}</td>
                 <td class="py-3 text-sm text-slate-300">{{ device.ipAddress }}</td>
@@ -47,7 +47,7 @@
                 <td class="py-3 text-sm text-slate-300">{{ device.modelName }}</td>
                 <td class="py-3 text-sm text-slate-300">{{ device.placeName }}</td>
               </tr>
-              <tr *ngIf="devices.length === 0">
+              <tr *ngIf="devices().length === 0">
                 <td colspan="5" class="py-4 text-center text-sm text-slate-500">Nenhum dispositivo cadastrado.</td>
               </tr>
             </tbody>
@@ -79,7 +79,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let user of users"
+              <tr *ngFor="let user of users()"
                   class="border-b border-slate-800/60 hover:bg-slate-800/50 transition">
                 <td class="py-3 text-sm text-slate-200">{{ user.name }}</td>
                 <td class="py-3 text-sm text-slate-300">{{ user.email }}</td>
@@ -90,7 +90,7 @@
                   </span>
                 </td>
               </tr>
-              <tr *ngIf="users.length === 0">
+              <tr *ngIf="users().length === 0">
                 <td colspan="3" class="py-4 text-center text-sm text-slate-500">Nenhum usuário cadastrado.</td>
               </tr>
             </tbody>
@@ -117,7 +117,7 @@
             </tr>
             </thead>
             <tbody>
-            <tr *ngFor="let rule of rules"
+            <tr *ngFor="let rule of rules()"
                 class="border-b border-slate-800/60 transition hover:bg-slate-800/50">
               <td class="py-3 text-sm text-slate-200">{{ rule.name }}</td>
               <td class="py-3 text-sm text-slate-300">{{ rule.occurrence }}</td>
@@ -133,7 +133,7 @@
             </span>
               </td>
             </tr>
-            <tr *ngIf="rules.length === 0">
+            <tr *ngIf="rules().length === 0">
               <td colspan="3" class="py-4 text-center text-sm text-slate-500">
                 Nenhuma regra cadastrada.
               </td>
@@ -145,58 +145,27 @@
 
       <!-- Reports / Monitoramento -->
       <section class="rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-xl">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-base font-semibold">Reports de Monitoramento</h2>
-            <p class="mt-1 text-xs text-slate-400">
-              Resumo dos relatórios e alertas do sistema.
-            </p>
-          </div>
+        <div class="mb-4">
+          <h2 class="text-base font-semibold">Resumo do inventário</h2>
+          <p class="mt-1 text-xs text-slate-400">Totais atualizados com os dados carregados do sistema.</p>
         </div>
+
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="rounded-lg border border-slate-800 bg-slate-800/50 p-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-xs font-medium text-slate-400 uppercase">Alertas Críticos</p>
-                <p class="mt-1 text-2xl font-bold text-red-400">{{ reports.criticalAlerts }}</p>
-              </div>
-              <div class="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
-                <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.859-3.207l-3.104-7.523a1.37 1.37 0 00-1.425-1.425l-7.523-3.104a1.37 1.37 0 00-1.425-1.425l-3.104-7.523A1.37 1.37 0 003.34 1.479l-3.104 7.523c-.643 1.54.319 3.207 1.859 3.207h13.856z"/></svg>
-              </div>
-            </div>
+            <p class="text-xs font-medium text-slate-400 uppercase">Dispositivos cadastrados</p>
+            <p class="mt-1 text-2xl font-bold text-slate-200">{{ deviceCount() }}</p>
           </div>
           <div class="rounded-lg border border-slate-800 bg-slate-800/50 p-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-xs font-medium text-slate-400 uppercase">Dispositivos Offline</p>
-                <p class="mt-1 text-2xl font-bold text-amber-400">{{ reports.offlineDevices }}</p>
-              </div>
-              <div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center">
-                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              </div>
-            </div>
+            <p class="text-xs font-medium text-slate-400 uppercase">Usuários cadastrados</p>
+            <p class="mt-1 text-2xl font-bold text-slate-200">{{ userCount() }}</p>
           </div>
           <div class="rounded-lg border border-slate-800 bg-slate-800/50 p-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-xs font-medium text-slate-400 uppercase">Relatórios Gerados</p>
-                <p class="mt-1 text-2xl font-bold text-emerald-400">{{ reports.reportsGenerated }}</p>
-              </div>
-              <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-              </div>
-            </div>
+            <p class="text-xs font-medium text-slate-400 uppercase">Regras cadastradas</p>
+            <p class="mt-1 text-2xl font-bold text-slate-200">{{ ruleCount() }}</p>
           </div>
           <div class="rounded-lg border border-slate-800 bg-slate-800/50 p-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-xs font-medium text-slate-400 uppercase">Uptime Médio</p>
-                <p class="mt-1 text-2xl font-bold text-slate-200">{{ reports.uptime }}</p>
-              </div>
-              <div class="w-8 h-8 rounded-full bg-slate-700/50 flex items-center justify-center">
-                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              </div>
-            </div>
+            <p class="text-xs font-medium text-slate-400 uppercase">Regras críticas</p>
+            <p class="mt-1 text-2xl font-bold text-red-400">{{ criticalRuleCount() }}</p>
           </div>
         </div>
       </section>
