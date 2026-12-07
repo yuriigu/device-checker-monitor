@@ -51,6 +51,12 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage(), null));
     }
 
+    @ExceptionHandler(PlaceNameConflictException.class)
+    public ResponseEntity<ErrorResponse> handlePlaceNameConflict(PlaceNameConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(ex.getMessage(), List.of("name: " + ex.getMessage())));
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -95,6 +101,12 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        String cause = extractMessage(ex).toLowerCase(java.util.Locale.ROOT);
+        if (cause.contains("uk_places_name")) {
+            String message = "Já existe um local com esse nome.";
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ErrorResponse(message, List.of("name: " + message)));
+        }
         String message = "Violacao de integridade de dados: " + extractMessage(ex);
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(message, null));
