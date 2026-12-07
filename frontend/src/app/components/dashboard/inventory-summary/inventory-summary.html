@@ -1,0 +1,84 @@
+<section
+  aria-label="Inventário por categoria"
+  class="flex min-h-[327px] flex-col justify-between rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-xl"
+  [class.border-amber-500/40]="state.stale"
+>
+  <!-- Topo -->
+  <div>
+    <div class="flex items-center gap-2">
+      <h2 class="text-base font-semibold">Inventário por categoria</h2>
+      @if (state.stale) {
+        <span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-300">
+          Desatualizado
+        </span>
+      }
+    </div>
+    <p class="mt-1 text-xs text-slate-400">
+      Distribuição atual dos ativos por tipo (escala proporcional ao total).
+    </p>
+  </div>
+
+  <!-- Lista de categorias -->
+  <div class="my-4 flex-1">
+    @if (state.loading) {
+      <div class="space-y-4" aria-busy="true">
+        <div class="h-6 w-full animate-pulse rounded bg-slate-800"></div>
+        <div class="h-6 w-full animate-pulse rounded bg-slate-800/80"></div>
+        <div class="h-6 w-full animate-pulse rounded bg-slate-800/60"></div>
+      </div>
+    } @else if (state.error && !state.data) {
+      <div class="rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-center">
+        <p class="text-sm font-medium text-red-400">{{ state.error }}</p>
+      </div>
+    } @else if (!state.data || state.data.categories.length === 0) {
+      <div class="rounded-lg border border-slate-700/60 bg-slate-950/40 p-6 text-center">
+        <p class="text-sm font-medium text-slate-300">Sem dados disponíveis</p>
+        <p class="mt-1 text-xs text-slate-400">Nenhum ativo categorizado no recorte selecionado.</p>
+      </div>
+    } @else {
+      <ul class="space-y-3.5">
+        @for (cat of state.data.categories; track cat.slug; let i = $index) {
+          <li>
+            <div class="flex items-center justify-between text-sm">
+              <span class="inline-flex items-center gap-2 font-medium text-slate-200">
+                <span
+                  class="h-2 w-2 rounded-full"
+                  [style.backgroundColor]="categoryColor(i)"
+                ></span>
+                {{ cat.name }}
+              </span>
+              <span class="font-semibold text-white">
+                {{ formatNumber(cat.count) }}
+                <span class="ml-1 text-xs font-normal text-slate-400">
+                  ({{ formatShare(cat.count, state.data.total) }})
+                </span>
+              </span>
+            </div>
+            <div
+              class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800"
+              role="progressbar"
+              [attr.aria-label]="cat.name"
+              [attr.aria-valuenow]="cat.count"
+              [attr.aria-valuemin]="0"
+              [attr.aria-valuemax]="state.data.total"
+            >
+              <div
+                class="h-full rounded-full transition-all duration-300"
+                [style.backgroundColor]="categoryColor(i)"
+                [style.width.%]="barWidthPercent(cat.count, state.data.total)"
+              ></div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <!-- Base: última sincronização (separada da atualização do dashboard) -->
+  <div class="border-t border-slate-700/60 pt-3 text-xs text-slate-400">
+    Última sincronização do inventário:
+    <strong class="font-medium text-slate-200">
+      {{ formatSyncDate(state.data?.lastSyncedAt ?? null) }}
+    </strong>
+  </div>
+</section>

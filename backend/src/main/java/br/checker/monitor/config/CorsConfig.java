@@ -1,5 +1,6 @@
 package br.checker.monitor.config;
 
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -20,13 +21,15 @@ import org.springframework.web.filter.CorsFilter;
 public class CorsConfig {
 
     /**
-     * Cria um filtro CORS que permite requisicoes de qualquer origem, metodo e cabecalho.
-     * Em ambiente de producao, recomenda-se restringir allowedOrigins ao dominio do frontend.
+     * Allows Vercel production/preview deployments and local development origins.
      */
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
-        config.addAllowedOriginPattern("*"); // permite qualquer origem (ajustar em producao)
+        config.setAllowedOriginPatterns(List.of(
+                "https://*.vercel.app",
+                "http://localhost:*",
+                "http://127.0.0.1:*"));
         config.addAllowedMethod("*");
         config.addAllowedHeader("*");
         config.setAllowCredentials(true);

@@ -1,0 +1,113 @@
+<section
+  aria-label="Filtros e controles de atualização do dashboard"
+  class="flex flex-col gap-4 rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-xl lg:flex-row lg:items-center lg:justify-between"
+>
+  <!-- Esquerda: Filtro de unidade e período -->
+  <div class="flex flex-wrap items-center gap-4">
+    <div class="flex flex-col gap-1">
+      <label for="dashboard-unit-filter" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        Unidade
+      </label>
+      <select
+        id="dashboard-unit-filter"
+        [value]="selectedPlaceId === null ? '' : selectedPlaceId"
+        (change)="onPlaceSelect($event)"
+        class="min-w-[210px] rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+      >
+        <option value="">Todas as unidades autorizadas</option>
+        @for (place of places; track place.id) {
+          <option [value]="place.id">{{ place.name }}</option>
+        }
+      </select>
+      @if (placesError) {
+        <span class="text-xs text-amber-400">{{ placesError }}</span>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        Período (janela móvel)
+      </span>
+      <div
+        role="group"
+        aria-label="Selecionar período de análise"
+        class="inline-flex flex-wrap rounded-lg border border-slate-700 bg-slate-950 p-1"
+      >
+        @for (period of periods; track period.value) {
+          <button
+            type="button"
+            [title]="period.description"
+            [attr.aria-pressed]="selectedPeriod === period.value"
+            (click)="onPeriodSelect(period.value)"
+            [class]="
+              selectedPeriod === period.value
+                ? 'rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300'
+                : 'rounded-md px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300'
+            "
+          >
+            {{ period.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Direita: Estado de atualização, horário, frequência e botão manual -->
+  <div class="flex flex-wrap items-center gap-3 lg:justify-end">
+    <div
+      role="status"
+      aria-live="polite"
+      class="flex flex-col items-start text-xs text-slate-400 lg:items-end"
+    >
+      <div class="flex items-center gap-2">
+        <span
+          class="inline-block h-2 w-2 rounded-full"
+          [class]="
+            isRefreshing
+              ? 'bg-amber-400 animate-pulse'
+              : isStale
+                ? 'bg-red-400'
+                : 'bg-emerald-400'
+          "
+        ></span>
+        <span class="font-medium text-slate-200">
+          @if (isRefreshing) {
+            Atualizando dados...
+          } @else if (isStale) {
+            Dados desatualizados
+          } @else {
+            Atualizado às {{ formatLastUpdated(lastUpdatedAt) }}
+          }
+        </span>
+      </div>
+      <span class="text-xs text-slate-500">
+        Atualização automática a cada 30s
+      </span>
+    </div>
+
+    <button
+      type="button"
+      (click)="refresh.emit()"
+      [disabled]="isRefreshing"
+      aria-label="Atualizar dados do dashboard manualmente"
+      class="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+    >
+      <svg
+        class="h-4 w-4"
+        [class.animate-spin]="isRefreshing"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+        />
+      </svg>
+      Atualizar
+    </button>
+  </div>
+</section>

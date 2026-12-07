@@ -1,7 +1,27 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+@import './app/components/dashboard/dashboard-tokens.css';
 
-html{
-  font-size: 22px;
+html {
+  min-height: 100%;
+  font-size: 16px;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
 }

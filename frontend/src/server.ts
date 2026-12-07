@@ -94,10 +94,10 @@ app.use((req, res, next) => {
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.
- * The server listens on the port defined by the `PORT` environment variable, or defaults to 3000.
+ * The server listens on the port defined by the `PORT` environment variable, or defaults to 3001.
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
-  const port = process.env['PORT'] || 3000;
+  const port = process.env['PORT'] || 3001;
   app.listen(port, (error) => {
     if (error) {
       throw error;
@@ -115,4 +115,4 @@ export const reqHandler = createNodeRequestHandler(app);
 /**
  * URL do backend; localmente usa localhost e o Docker Compose define o hostname do servico.
  */
-const API_TARGET = process.env['API_URL'] || 'http://localhost:8080';
+const API_TARGET = process.env['API_URL'] || 'http://localhost:3000';

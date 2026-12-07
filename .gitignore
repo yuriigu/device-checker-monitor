@@ -70,3 +70,7 @@ backend/build/
 !**/src/test/**/build/
 
 ### VS Code ###
+.neon
+node_modules/
+.env
+.env.local
