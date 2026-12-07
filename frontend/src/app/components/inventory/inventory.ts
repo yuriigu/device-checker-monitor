@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DeviceService } from '../../services/device.service';
 import { UserService } from '../../services/user.service';
@@ -22,13 +22,6 @@ export interface UserSummary {
   role: string;
 }
 
-export interface ReportsSummary {
-  criticalAlerts: number;
-  offlineDevices: number;
-  reportsGenerated: number;
-  uptime: string;
-}
-
 @Component({
   selector: 'app-inventory',
   standalone: true,
@@ -41,20 +34,20 @@ export class InventoryComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly rulesService = inject(RulesService);
 
+  deviceCount = computed(() => this.devices().length);
+  userCount = computed(() => this.users().length);
+  ruleCount = computed(() => this.rules().length);
+  criticalRuleCount = computed(
+    () => this.rules().filter((rule) => rule.severity === 'CRITICO').length,
+  );
+
   rules = signal<RuleSummary[]>([]);
   devices = signal<DeviceSummary[]>([]);
   users = signal<UserSummary[]>([]);
-  reports: ReportsSummary = {
-    criticalAlerts: 0,
-    offlineDevices: 0,
-    reportsGenerated: 0,
-    uptime: '0%',
-  };
 
   ngOnInit(): void {
     this.loadDevices();
     this.loadUsers();
-    this.loadReports();
     this.loadRules();
   }
 
@@ -75,8 +68,6 @@ export class InventoryComponent implements OnInit {
       },
     });
   }
-
-  loadReports(): void {}
 
   loadRules(): void {
     this.rulesService.getRules().subscribe({
