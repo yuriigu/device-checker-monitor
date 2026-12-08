@@ -56,9 +56,21 @@
               <td class="py-3 text-sm text-slate-300">{{ device.brandName }}</td>
               <td class="py-3 text-sm text-slate-300">{{ device.modelName || '—' }}</td>
               <td class="py-3 text-sm text-slate-300">{{ device.placeName }}</td>
-              <td class="py-3 text-right">
-                <button type="button" (click)="deleteDevice(device)" [attr.aria-label]="'Excluir dispositivo ' + device.name"
-                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300">X</button>
+              <td class="py-3 text-right whitespace-nowrap">
+                <a
+                  [routerLink]="['/dispositivos', device.id, 'editar']"
+                  class="mr-2 text-xs font-medium text-amber-300 hover:text-amber-200"
+                >
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  (click)="deleteDevice(device)"
+                  [attr.aria-label]="'Excluir dispositivo ' + device.name"
+                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300"
+                >
+                  X
+                </button>
               </td>
             </tr>
             <tr *ngIf="devices().length === 0">
@@ -103,9 +115,21 @@
                     {{ user.role }}
                   </span>
               </td>
-              <td class="py-3 text-right">
-                <button type="button" (click)="deleteUser(user)" [attr.aria-label]="'Excluir usuário ' + user.name"
-                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300">X</button>
+              <td class="py-3 text-right whitespace-nowrap">
+                <a
+                  [routerLink]="['/usuarios', user.id, 'editar']"
+                  class="mr-2 text-xs font-medium text-amber-300 hover:text-amber-200"
+                >
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  (click)="deleteUser(user)"
+                  [attr.aria-label]="'Excluir usuário ' + user.name"
+                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300"
+                >
+                  X
+                </button>
               </td>
             </tr>
             <tr *ngIf="users().length === 0">
@@ -153,9 +177,21 @@
                     {{ rule.severity }}
                   </span>
               </td>
-              <td class="py-3 text-right">
-                <button type="button" (click)="deleteRule(rule)" [attr.aria-label]="'Excluir regra ' + rule.name"
-                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300">X</button>
+              <td class="py-3 text-right whitespace-nowrap">
+                <a
+                  [routerLink]="['/regras', rule.id, 'editar']"
+                  class="mr-2 text-xs font-medium text-amber-300 hover:text-amber-200"
+                >
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  (click)="deleteRule(rule)"
+                  [attr.aria-label]="'Excluir regra ' + rule.name"
+                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300"
+                >
+                  X
+                </button>
               </td>
             </tr>
             <tr *ngIf="rules().length === 0">
