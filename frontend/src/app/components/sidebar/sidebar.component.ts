@@ -27,8 +27,6 @@ export class SidebarComponent {
     initials: 'ADM',
   };
 
-  alertCount = 12;
-
   constructor() {}
 
   logout(): void {

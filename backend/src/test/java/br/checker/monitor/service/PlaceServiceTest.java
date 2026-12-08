@@ -152,22 +152,22 @@ class PlaceServiceTest {
 
     @Test
     void delete_comFilhos_lancaBusinessRuleException() {
-        when(placeRepository.existsById(1L)).thenReturn(true);
+        when(placeRepository.findById(1L)).thenReturn(Optional.of(place(1L, null)));
         when(placeRepository.existsByParentId(1L)).thenReturn(true);
 
         assertThrows(BusinessRuleException.class, () -> placeService.delete(1L));
 
-        verify(placeRepository, never()).deleteById(any());
+        verify(placeRepository, never()).save(any(Place.class));
     }
 
     @Test
     void delete_comDispositivos_lancaBusinessRuleException() {
-        when(placeRepository.existsById(1L)).thenReturn(true);
+        when(placeRepository.findById(1L)).thenReturn(Optional.of(place(1L, null)));
         when(deviceRepository.existsByPlaceId(1L)).thenReturn(true);
 
         assertThrows(BusinessRuleException.class, () -> placeService.delete(1L));
 
-        verify(placeRepository, never()).deleteById(any());
+        verify(placeRepository, never()).save(any(Place.class));
     }
 
     @Test

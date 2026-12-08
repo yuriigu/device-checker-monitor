@@ -1,4 +1,4 @@
-<aside class="w-full min-h-screen bg-slate-950 border-r border-slate-800/80 flex flex-col justify-between p-4 text-slate-300 select-none">
+<aside class="h-full min-h-0 w-full overflow-y-auto bg-slate-950 border-r border-slate-800/80 flex flex-col justify-between p-4 text-slate-300 select-none">
 
   <!-- Parte Superior: Logo e Navegação -->
   <div class="space-y-6">
@@ -10,12 +10,6 @@
           D
         </div>
         <span class="sidebar-copy text-xl font-bold text-white tracking-wide">DCM</span>
-      </div>
-      <div class="sidebar-environment mt-3 flex items-center gap-1.5 px-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="sidebar-copy text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-          Ambiente de produção
-        </span>
       </div>
     </div>
 
@@ -31,48 +25,45 @@
           <li>
             <a routerLink="/dashboard" aria-label="Dashboards" title="Dashboards" (click)="navigationSelected.emit()"
                routerLinkActive="bg-slate-800/80 text-white font-medium border border-slate-700/50 shadow-sm"
+               #dashboardActive="routerLinkActive"
                class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition">
-              <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              <svg class="w-4 h-4" [class.text-slate-500]="!dashboardActive.isActive" [class.text-amber-400]="dashboardActive.isActive" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
               <span class="sidebar-copy">Dashboards</span>
             </a>
           </li>
           <li>
-            <!-- Item Ativo -->
             <a routerLink="/dispositivos" aria-label="Dispositivos" title="Dispositivos" (click)="navigationSelected.emit()"
                routerLinkActive="bg-slate-800/80 text-white font-medium border border-slate-700/50 shadow-sm"
+               #devicesActive="routerLinkActive"
                class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition">
-              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+              <svg class="w-4 h-4" [class.text-slate-500]="!devicesActive.isActive" [class.text-amber-400]="devicesActive.isActive" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
               <span class="sidebar-copy">Dispositivos</span>
             </a>
           </li>
           <li>
             <a routerLink="/regras" aria-label="Alertas e tickets" title="Alertas e tickets" (click)="navigationSelected.emit()"
                routerLinkActive="bg-slate-800/80 text-white font-medium border border-slate-700/50 shadow-sm"
-               class="flex items-center justify-between px-3 py-2 text-sm rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition">
-              <div class="flex items-center gap-3">
-                <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                <span class="sidebar-copy">Alertas e tickets</span>
-              </div>
-              @if (alertCount > 0) {
-              <span class="min-w-5 h-5 px-1.5 inline-flex items-center justify-center text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full">
-                {{ alertCount > 99 ? '99+' : alertCount }}
-              </span>
-              }
+               #alertsActive="routerLinkActive"
+               class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition">
+              <svg class="w-4 h-4" [class.text-slate-500]="!alertsActive.isActive" [class.text-amber-400]="alertsActive.isActive" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span class="sidebar-copy">Alertas e tickets</span>
             </a>
           </li>
           <li>
             <a routerLink="/inventario" aria-label="Inventário" title="Inventário" (click)="navigationSelected.emit()"
                routerLinkActive="bg-slate-800/80 text-white font-medium border border-slate-700/50 shadow-sm"
+               #inventoryActive="routerLinkActive"
                class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition">
-              <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+              <svg class="w-4 h-4" [class.text-slate-500]="!inventoryActive.isActive" [class.text-amber-400]="inventoryActive.isActive" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
               <span class="sidebar-copy">Inventário</span>
             </a>
           </li>
           <li>
             <a routerLink="/locais" aria-label="Locais" title="Locais" (click)="navigationSelected.emit()"
                routerLinkActive="bg-slate-800/80 text-white font-medium border border-slate-700/50 shadow-sm"
+               #placesActive="routerLinkActive"
                class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition">
-              <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+              <svg class="w-4 h-4" [class.text-slate-500]="!placesActive.isActive" [class.text-amber-400]="placesActive.isActive" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
               <span class="sidebar-copy">Locais</span>
             </a>
           </li>
@@ -88,8 +79,9 @@
           <li>
             <a routerLink="/usuarios" aria-label="Usuários" title="Usuários" (click)="navigationSelected.emit()"
                routerLinkActive="bg-slate-800/80 text-white font-medium border border-slate-700/50 shadow-sm"
+               #usersActive="routerLinkActive"
                class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition">
-              <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg class="w-4 h-4" [class.text-slate-500]="!usersActive.isActive" [class.text-amber-400]="usersActive.isActive" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
               <span class="sidebar-copy">Usuários</span>
             </a>
           </li>

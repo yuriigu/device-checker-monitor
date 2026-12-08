@@ -14,8 +14,10 @@ import br.checker.monitor.repository.PlaceRuleRepository;
 import br.checker.monitor.repository.RuleRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -103,13 +105,15 @@ public class RuleService {
         placeRuleRepository.save(placeRule);
     }
 
+    @Transactional
     public void deleteRule(Long id) {
         Rule rule = ruleRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Regra não encontrada."
                 ));
 
-        ruleRepository.delete(rule);
+        rule.setDeletedAt(LocalDateTime.now());
+        ruleRepository.save(rule);
     }
 
     public RuleResponse updateRule(Long id, RuleRequest request) {

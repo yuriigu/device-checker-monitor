@@ -13,6 +13,7 @@ import br.checker.monitor.repository.RoleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -203,13 +204,14 @@ public class DeviceService {
     }
 
     /**
-     * Remove um dispositivo pelo ID.
+     * Marca um dispositivo como excluído sem remover o registro.
      */
     public void delete(Long id) {
-        if (!deviceRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Dispositivo nao encontrado com id: " + id);
-        }
-        deviceRepository.deleteById(id);
+        Device device = deviceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Dispositivo nao encontrado com id: " + id));
+        device.setDeletedAt(LocalDateTime.now());
+        deviceRepository.save(device);
     }
 
     // =========================================================================

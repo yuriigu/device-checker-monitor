@@ -1,7 +1,10 @@
 package br.checker.monitor.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
+
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
@@ -20,6 +23,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "places")
+@SQLRestriction("deleted_at IS NULL")
 public class Place {
 
     @Id
@@ -47,6 +51,9 @@ public class Place {
 
     @Column(name = "sla_target", nullable = false, precision = 5, scale = 2)
     private BigDecimal slaTarget = new BigDecimal("99.50");
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     public Place(String cidr) {
         this.cidr = cidr;
@@ -123,6 +130,14 @@ public class Place {
 
     public void setSlaTarget(BigDecimal slaTarget) {
         this.slaTarget = slaTarget;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     /** Indica se este lugar é raiz, ou seja, não possui lugar pai. */
