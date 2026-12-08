@@ -5,7 +5,7 @@
     <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
       Usuários
     </p>
-    <h1 class="mt-1 text-3xl font-semibold">Cadastrar usuário</h1>
+    <h1 class="mt-1 text-3xl font-semibold">{{ isEditing ? 'Editar usuário' : 'Cadastrar usuário' }}</h1>
     <p class="mt-1 text-sm text-slate-400">
       Crie uma conta e defina o acesso aos ativos, dashboards e atendimentos.
     </p>
@@ -72,6 +72,7 @@
         </section>
 
         <!-- Autenticação e segurança -->
+        @if (!isEditing) {
         <section class="rounded-xl border border-slate-700/60 bg-slate-900 p-6 shadow-xl">
           <h2 class="text-base font-semibold">Autenticação e segurança</h2>
           <p class="mt-1 text-xs text-slate-400">
@@ -106,6 +107,7 @@
             </label>
           </div>
         </section>
+        }
       </div>
     </div>
 
@@ -126,7 +128,7 @@
           [disabled]="isSubmitting"
           class="rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300 disabled:opacity-50"
         >
-          Cadastrar Usuário
+          {{ isEditing ? 'Salvar alterações' : 'Cadastrar Usuário' }}
         </button>
       </div>
     </div>

@@ -43,6 +43,13 @@ public class RuleController {
         return ResponseEntity.ok(rule);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<RuleResponse> updateRule(
+            @PathVariable Long id,
+            @Valid @RequestBody RuleRequest request) {
+        return ResponseEntity.ok(ruleService.updateRule(id, request));
+    }
+
     @DeleteMapping("/{id}") // deleta uma regra pelo ID
     public ResponseEntity<Void> deleteRule(@PathVariable Long id) {
         ruleService.deleteRule(id);

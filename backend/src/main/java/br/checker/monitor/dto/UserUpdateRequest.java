@@ -9,6 +9,9 @@ import br.checker.monitor.enums.RoleType;
 
 public record UserUpdateRequest(
 
+        @NotBlank(message = "O nome do usuário é obrigatório")
+        String name,
+
         @NotBlank(message = "O email é obrigatório") //email nao pode ser nulo
         @Email(message = "Formato de e-mail inválido")
         String email,

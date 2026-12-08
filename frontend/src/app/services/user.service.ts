@@ -21,6 +21,14 @@ export class UserService {
     return this.http.get<any>(this.apiUrl);
   }
 
+  getUser(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}`);
+  }
+
+  updateUser(id: number, data: { name: string; email: string; role: string }): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/${id}`, data);
+  }
+
   deleteUser(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
