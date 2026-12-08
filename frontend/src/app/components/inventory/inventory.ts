@@ -102,4 +102,17 @@ export class InventoryComponent implements OnInit {
       error: (err: unknown) => console.error('Erro ao carregar regras:', err),
     });
   }
+
+  deleteRule(rule: RuleSummary): void {
+    if (!window.confirm(`Excluir a regra "${rule.name}"?`)) return;
+
+    this.errorMessage.set('');
+    this.rulesService.deleteRule(rule.id).subscribe({
+      next: () => this.rules.update((items) => items.filter((item) => item.id !== rule.id)),
+      error: (err: unknown) => {
+        console.error('Erro ao excluir regra:', err);
+        this.errorMessage.set('Não foi possível excluir a regra.');
+      },
+    });
+  }
 }
