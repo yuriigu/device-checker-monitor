@@ -138,6 +138,8 @@ export class LocationsComponent {
   readonly coordinatePickMode = signal(false);
   readonly successMessage = signal<string | null>(null);
   readonly submitError = signal<string | null>(null);
+  readonly deleteError = signal<string | null>(null);
+  readonly deletingPlaceId = signal<number | null>(null);
 
   private readonly nameAvailabilityValidator: AsyncValidatorFn = (control) => {
     const name = typeof control.value === 'string' ? control.value.trim() : '';
@@ -147,27 +149,30 @@ export class LocationsComponent {
     return timer(300).pipe(
       switchMap(() => this.placeApi.checkNameAvailability(name, this.editedLocationId)),
       switchMap((result) => of(result.available ? null : { nameTaken: true })),
-      catchError(() => of({ nameCheckFailed: true }))
+      catchError(() => of({ nameCheckFailed: true })),
     );
   };
 
-  readonly locationForm = new FormGroup({
-    name: new FormControl('', {
-      nonNullable: true,
-      validators: [notBlank],
-      asyncValidators: [this.nameAvailabilityValidator],
-      updateOn: 'blur',
-    }),
-    parentId: new FormControl<number | null>(null),
-    cidr: new FormControl('', { nonNullable: true, validators: [notBlank, cidrValidator] }),
-    street: new FormControl('', { nonNullable: true, validators: [notBlank] }),
-    number: new FormControl('', { nonNullable: true }),
-    city: new FormControl('', { nonNullable: true, validators: [notBlank] }),
-    state: new FormControl('', { nonNullable: true, validators: [notBlank] }),
-    zipCode: new FormControl('', { nonNullable: true }),
-    latitude: new FormControl<number | null>(null, [Validators.min(-90), Validators.max(90)]),
-    longitude: new FormControl<number | null>(null, [Validators.min(-180), Validators.max(180)]),
-  }, { validators: coordinatePairValidator });
+  readonly locationForm = new FormGroup(
+    {
+      name: new FormControl('', {
+        nonNullable: true,
+        validators: [notBlank],
+        asyncValidators: [this.nameAvailabilityValidator],
+        updateOn: 'blur',
+      }),
+      parentId: new FormControl<number | null>(null),
+      cidr: new FormControl('', { nonNullable: true, validators: [notBlank, cidrValidator] }),
+      street: new FormControl('', { nonNullable: true, validators: [notBlank] }),
+      number: new FormControl('', { nonNullable: true }),
+      city: new FormControl('', { nonNullable: true, validators: [notBlank] }),
+      state: new FormControl('', { nonNullable: true, validators: [notBlank] }),
+      zipCode: new FormControl('', { nonNullable: true }),
+      latitude: new FormControl<number | null>(null, [Validators.min(-90), Validators.max(90)]),
+      longitude: new FormControl<number | null>(null, [Validators.min(-180), Validators.max(180)]),
+    },
+    { validators: coordinatePairValidator },
+  );
 
   ngOnInit(): void {
     this.facade.load();
@@ -197,10 +202,10 @@ export class LocationsComponent {
             catchError(() => {
               this.geocodeError.set('Não foi possível pesquisar o endereço no OpenStreetMap.');
               return of([]);
-            })
+            }),
           );
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((results) => {
         this.geocodeResults.set(results);
@@ -211,13 +216,15 @@ export class LocationsComponent {
 
   get parentOptions(): Place[] {
     const query = this.parentSearchControl.value.trim().toLocaleLowerCase();
-    const excludedIds = this.editedLocationId === null
-      ? new Set<number>()
-      : this.getDescendantIds(this.editedLocationId);
+    const excludedIds =
+      this.editedLocationId === null
+        ? new Set<number>()
+        : this.getDescendantIds(this.editedLocationId);
     if (this.editedLocationId !== null) {
       excludedIds.add(this.editedLocationId);
     }
-    return this.facade.places()
+    return this.facade
+      .places()
       .filter((place) => !excludedIds.has(place.id))
       .filter((place) => !query || place.fullPath.toLocaleLowerCase().includes(query))
       .sort((a, b) => a.fullPath.localeCompare(b.fullPath));
@@ -226,7 +233,7 @@ export class LocationsComponent {
   get editedLocation(): Place | null {
     return this.editedLocationId === null
       ? null
-      : this.facade.places().find((place) => place.id === this.editedLocationId) ?? null;
+      : (this.facade.places().find((place) => place.id === this.editedLocationId) ?? null);
   }
 
   get isSavingDisabled(): boolean {
@@ -313,18 +320,21 @@ export class LocationsComponent {
     this.facade.isSaving.set(true);
     this.submitError.set(null);
     this.successMessage.set(null);
-    const save = this.editedLocationId === null
-      ? this.placeApi.createPlace(request)
-      : this.placeApi.updatePlace(this.editedLocationId, request);
+    const save =
+      this.editedLocationId === null
+        ? this.placeApi.createPlace(request)
+        : this.placeApi.updatePlace(this.editedLocationId, request);
     save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (place) => {
         this.facade.upsertPlace(place);
         this.facade.selectLocation(place.id);
         this.facade.refresh();
         this.facade.isSaving.set(false);
-        this.successMessage.set(this.editedLocationId === null
-          ? 'Local cadastrado com sucesso.'
-          : 'Local atualizado com sucesso.');
+        this.successMessage.set(
+          this.editedLocationId === null
+            ? 'Local cadastrado com sucesso.'
+            : 'Local atualizado com sucesso.',
+        );
         this.closeForm();
         this.scrollToLocation(place.id);
       },
@@ -338,11 +348,42 @@ export class LocationsComponent {
         }
         const details = error.error?.details;
         this.submitError.set(
-          Array.isArray(details) ? details.join(' ') : error.error?.message ?? 'Não foi possível salvar o local.'
+          Array.isArray(details)
+            ? details.join(' ')
+            : (error.error?.message ?? 'Não foi possível salvar o local.'),
         );
         this.facade.isSaving.set(false);
       },
     });
+  }
+
+  deletePlace(place: Place): void {
+    if (this.deletingPlaceId() !== null) return;
+    if (!window.confirm(`Excluir o local "${place.name}"?`)) return;
+
+    this.deleteError.set(null);
+    this.successMessage.set(null);
+    this.deletingPlaceId.set(place.id);
+
+    this.placeApi
+      .deletePlace(place.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.facade.removePlace(place.id);
+          this.deletingPlaceId.set(null);
+          this.successMessage.set('Local excluído com sucesso.');
+        },
+        error: (error: HttpErrorResponse) => {
+          const details = error.error?.details;
+          this.deleteError.set(
+            Array.isArray(details)
+              ? details.join(' ')
+              : (error.error?.message ?? 'Não foi possível excluir o local.'),
+          );
+          this.deletingPlaceId.set(null);
+        },
+      });
   }
 
   selectLocation(id: number): void {
@@ -351,9 +392,7 @@ export class LocationsComponent {
   }
 
   onStatusFilterChange(value: string): void {
-    this.facade.setStatusFilter(
-      value === 'ONLINE' || value === 'OFFLINE' ? value : 'ALL'
-    );
+    this.facade.setStatusFilter(value === 'ONLINE' || value === 'OFFLINE' ? value : 'ALL');
   }
 
   onParentFilterChange(value: string): void {
@@ -428,9 +467,12 @@ export class LocationsComponent {
       return '';
     }
     if (control.errors?.['required']) {
-      return field === 'name' ? 'Informe um nome sem espaços em branco.'
-        : field === 'cidr' ? 'Informe uma faixa CIDR válida.'
-          : field === 'coordinate' ? 'Informe latitude e longitude juntas.'
+      return field === 'name'
+        ? 'Informe um nome sem espaços em branco.'
+        : field === 'cidr'
+          ? 'Informe uma faixa CIDR válida.'
+          : field === 'coordinate'
+            ? 'Informe latitude e longitude juntas.'
             : 'Este campo é obrigatório.';
     }
     if (control.errors?.['cidr']) {
@@ -464,8 +506,8 @@ export class LocationsComponent {
     }
     const results: LocationSuggestion[] = [];
     for (const place of this.facade.visiblePlaces()) {
-      const locationText = `${place.name} ${place.fullPath} ${place.cidr} ${this.addressLabel(place)}`
-        .toLocaleLowerCase();
+      const locationText =
+        `${place.name} ${place.fullPath} ${place.cidr} ${this.addressLabel(place)}`.toLocaleLowerCase();
       if (locationText.includes(normalized)) {
         results.push({
           kind: 'location',
