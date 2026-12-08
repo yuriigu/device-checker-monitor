@@ -37,8 +37,7 @@ aside::-webkit-scrollbar-thumb:hover {
 }
 
 :host(.collapsed) .sidebar-copy,
-:host(.collapsed) .sidebar-section-title,
-:host(.collapsed) .sidebar-environment {
+:host(.collapsed) .sidebar-section-title {
   display: none;
 }
 
@@ -95,10 +94,6 @@ aside::-webkit-scrollbar-thumb:hover {
   :host(.collapsed) .sidebar-copy,
   :host(.collapsed) .sidebar-section-title {
     display: revert;
-  }
-
-  :host(.collapsed) .sidebar-environment {
-    display: flex;
   }
 
   :host(.collapsed) .sidebar-brand-row,

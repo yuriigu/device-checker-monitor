@@ -73,4 +73,3 @@ backend/build/
 .neon
 node_modules/
 .env
-.env.local

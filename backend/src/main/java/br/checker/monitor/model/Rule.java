@@ -2,9 +2,13 @@ package br.checker.monitor.model;
 
 import jakarta.persistence.*;
 import br.checker.monitor.enums.RuleSeverity;
+import org.hibernate.annotations.SQLRestriction;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "rules")
+@SQLRestriction("deleted_at IS NULL")
 public class Rule {
 
     @Id
@@ -31,6 +35,9 @@ public class Rule {
     @Column(name = "notification_channel", nullable = false)
     private String notificationChannel;
 
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
     public Rule() {}
 
     //getters e setters
@@ -55,4 +62,7 @@ public class Rule {
 
     public String getNotificationChannel() { return notificationChannel; }
     public void setNotificationChannel(String notificationChannel) { this.notificationChannel = notificationChannel; }
+
+    public LocalDateTime getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
 }

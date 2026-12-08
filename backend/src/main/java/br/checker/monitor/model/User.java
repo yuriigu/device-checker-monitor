@@ -2,9 +2,13 @@ package br.checker.monitor.model;
 
 import jakarta.persistence.*;
 import br.checker.monitor.enums.RoleType;
+import org.hibernate.annotations.SQLRestriction;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
+@SQLRestriction("deleted_at IS NULL")
 public class User {
 
     @Id
@@ -26,6 +30,9 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false)
     private RoleType role;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     public User() {
 
@@ -77,6 +84,14 @@ public class User {
 
     public void setRole(RoleType role) {
         this.role = role;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
 }

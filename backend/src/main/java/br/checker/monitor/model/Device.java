@@ -2,6 +2,8 @@ package br.checker.monitor.model;
 
 import br.checker.monitor.enums.DeviceStatus;
 import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
+
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Objects;
@@ -29,6 +31,7 @@ import java.util.Set;
  */
 @Entity
 @Table(name = "devices")
+@SQLRestriction("deleted_at IS NULL")
 public class Device {
 
     @Id
@@ -72,6 +75,9 @@ public class Device {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     @OneToMany(mappedBy = "device", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<DeviceRole> deviceRoles = new HashSet<>();
@@ -173,6 +179,14 @@ public class Device {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     public Set<DeviceRole> getDeviceRoles() {
