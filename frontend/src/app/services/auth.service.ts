@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, of, tap, catchError, exhaustMap, map } from 'rxjs';
+import { Observable, of, tap, catchError, exhaustMap, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface LoginResponse {
@@ -53,7 +53,7 @@ export class AuthService {
       }),
       catchError((error) => {
         this.clearToken();
-        return [];
+        return throwError(() => error);
       }),
     );
   }
