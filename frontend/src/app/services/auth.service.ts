@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, of, tap, catchError, exhaustMap, map } from 'rxjs';
@@ -27,22 +27,34 @@ export class AuthService {
   private readonly tokenKey = 'access_token';
   private readonly expirationKey = 'access_token_expires_at';
   private readonly refreshBufferMs = 5 * 60 * 1000; // 5 minutes buffer before expiry
+  readonly currentUser = signal<{ name: string; role: string } | null>(null);
+
+  constructor() {
+    if (typeof localStorage !== 'undefined') {
+      const name = localStorage.getItem('user_name');
+      const role = localStorage.getItem('user_role');
+
+      if (name) {
+        this.currentUser.set({ name, role: role ?? 'USER' });
+      }
+    }
+  }
 
   login(login: string, password: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, { login, password }).pipe(
       tap((response) => {
         if (typeof localStorage !== 'undefined') {
           localStorage.setItem(this.tokenKey, response.token);
-          localStorage.setItem(
-            this.expirationKey,
-            String(Date.now() + response.expiresIn * 1_000),
-          );
+          localStorage.setItem(this.expirationKey, String(Date.now() + response.expiresIn * 1_000));
+          localStorage.setItem('user_name', response.name);
+          localStorage.setItem('user_role', response.role);
+          this.currentUser.set({ name: response.name, role: response.role });
         }
       }),
       catchError((error) => {
         this.clearToken();
         return [];
-      })
+      }),
     );
   }
 
@@ -83,27 +95,29 @@ export class AuthService {
     }
 
     // Try to refresh the token
-    return this.http.post<RefreshTokenResponse>(`${this.apiUrl}/refresh-token`, {
-      token,
-    }).pipe(
-      tap((response) => {
-        if (response && response.token) {
-          localStorage.setItem(this.tokenKey, response.token);
-          // Set new expiration (assuming same expiration time)
-          localStorage.setItem(
-            this.expirationKey,
-            String(Date.now() + this.getDefaultExpiration() * 1_000),
-          );
-        }
-      }),
-      map(() => true),
-      catchError((error) => {
-        // Token refresh failed, clear tokens and redirect to login
-        this.clearToken();
-        this.router.navigateByUrl('/login');
-        return of(false);
+    return this.http
+      .post<RefreshTokenResponse>(`${this.apiUrl}/refresh-token`, {
+        token,
       })
-    );
+      .pipe(
+        tap((response) => {
+          if (response && response.token) {
+            localStorage.setItem(this.tokenKey, response.token);
+            // Set new expiration (assuming same expiration time)
+            localStorage.setItem(
+              this.expirationKey,
+              String(Date.now() + this.getDefaultExpiration() * 1_000),
+            );
+          }
+        }),
+        map(() => true),
+        catchError((error) => {
+          // Token refresh failed, clear tokens and redirect to login
+          this.clearToken();
+          this.router.navigateByUrl('/login');
+          return of(false);
+        }),
+      );
   }
 
   private getDefaultExpiration(): number {
@@ -125,6 +139,9 @@ export class AuthService {
       localStorage.removeItem(this.tokenKey);
       localStorage.removeItem(this.expirationKey);
       localStorage.removeItem('jwt_expiration_seconds');
+      localStorage.removeItem('user_name');
+      localStorage.removeItem('user_role');
+      this.currentUser.set(null);
     }
   }
 }
