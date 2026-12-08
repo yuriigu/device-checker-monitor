@@ -12,6 +12,7 @@ import br.checker.monitor.model.PlaceAddress;
 import br.checker.monitor.repository.DeviceRepository;
 import br.checker.monitor.repository.PlaceRepository;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -220,18 +221,17 @@ public class PlaceService {
     }
 
     /**
-     * Remove um lugar pelo ID.
+     * Marca um lugar como excluído sem remover o registro.
      */
     public void delete(Long id) {
-        if (!placeRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Lugar nao encontrado com id: " + id);
-        }
+        Place place = findById(id);
         if (placeRepository.existsByParentId(id)) {
             throw new BusinessRuleException("Nao e possivel remover um local que possui locais filhos.");
         }
         if (deviceRepository.existsByPlaceId(id)) {
             throw new BusinessRuleException("Nao e possivel remover um local que possui dispositivos vinculados.");
         }
-        placeRepository.deleteById(id);
+        place.setDeletedAt(LocalDateTime.now());
+        placeRepository.save(place);
     }
 }

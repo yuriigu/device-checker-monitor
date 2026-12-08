@@ -1,5 +1,6 @@
 .location-map-shell {
   position: relative;
+  isolation: isolate;
   min-width: 0;
   overflow: hidden;
   border: 1px solid rgb(51 65 85 / 0.8);

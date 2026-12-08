@@ -14,6 +14,10 @@ body {
   margin: 0;
 }
 
+body:has([role='dialog'][aria-modal='true']) {
+  overflow: hidden;
+}
+
 app-root {
   display: block;
   min-height: 100vh;
