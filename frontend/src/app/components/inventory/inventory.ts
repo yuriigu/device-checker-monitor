@@ -83,6 +83,19 @@ export class InventoryComponent implements OnInit {
     });
   }
 
+  deleteUser(user: UserSummary): void {
+    if (!window.confirm(`Excluir o usuário "${user.name}"?`)) return;
+
+    this.errorMessage.set('');
+    this.userService.deleteUser(user.id).subscribe({
+      next: () => this.users.update((items) => items.filter((item) => item.id !== user.id)),
+      error: (err: unknown) => {
+        console.error('Erro ao excluir usuário:', err);
+        this.errorMessage.set('Não foi possível excluir o usuário.');
+      },
+    });
+  }
+
   loadRules(): void {
     this.rulesService.getRules().subscribe({
       next: (data) => this.rules.set(data),
