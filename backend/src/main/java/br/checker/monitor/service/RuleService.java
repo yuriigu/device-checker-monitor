@@ -105,7 +105,9 @@ public class RuleService {
 
     public void deleteRule(Long id) {
         Rule rule = ruleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Regra não encontrada"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Regra não encontrada."
+                ));
 
         ruleRepository.delete(rule);
     }
