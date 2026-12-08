@@ -112,6 +112,38 @@ public class RuleService {
         ruleRepository.delete(rule);
     }
 
+    public RuleResponse updateRule(Long id, RuleRequest request) {
+        Rule rule = ruleRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Regra não encontrada."
+                ));
+
+        ruleRepository.findByNameIgnoreCase(request.name())
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Já existe uma regra cadastrada com este nome."
+                    );
+                });
+
+        rule.setName(request.name());
+        rule.setOccurrence(request.occurrence());
+        rule.setSeverity(request.severity());
+        rule.setRequester(request.requester());
+        rule.setApplyToAll(request.applyToAll());
+
+        Rule updated = ruleRepository.save(rule);
+        return new RuleResponse(
+                updated.getId(),
+                updated.getName(),
+                updated.getOccurrence(),
+                updated.getSeverity(),
+                updated.getRequester(),
+                updated.isApplyToAll()
+        );
+    }
+
     public RuleResponse createRule(RuleRequest request) {
         // regra para verificar se já existe regra com o mesmo nome criada.
         if (ruleRepository.findByNameIgnoreCase(request.name()).isPresent()) {

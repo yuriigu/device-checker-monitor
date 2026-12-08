@@ -219,4 +219,20 @@ export class LocationsFacade {
         `${device.name} ${device.ipAddress}`.toLocaleLowerCase().includes(query)
       );
   }
+
+  removePlace(id: number): void {
+    this.places.update((places) => places.filter((place) => place.id !== id));
+    this.expandedLocationIds.update((ids) => {
+      const next = new Set(ids);
+      next.delete(id);
+      return next;
+    });
+
+    if (this.selectedLocationId() === id) {
+      this.selectedLocationId.set(null);
+    }
+    if (this.parentFilterId() === id) {
+      this.setParentFilter(null);
+    }
+  }
 }

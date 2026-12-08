@@ -9,6 +9,7 @@ import {
   PlaceResponse,
   RoleResponse,
 } from '../../services/catalog.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 const IP_PATTERN = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/;
 const MAC_PATTERN = /^([0-9A-Fa-f]{2}[:-]?){5}[0-9A-Fa-f]{2}$/;
@@ -24,9 +25,18 @@ export class DeviceForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly deviceService = inject(DeviceService);
   private readonly catalogService = inject(CatalogService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   deviceForm: FormGroup;
   isSubmitting = signal(false);
+  isEditing = false;
+  private existingDeviceRoles: Array<{
+    idRole: number;
+    timeStart: string;
+    timeEnd: string;
+    active: boolean | null;
+  }> = [];
 
   brands = signal<BrandResponse[]>([]);
   allModels = signal<ModelResponse[]>([]);
@@ -71,6 +81,36 @@ export class DeviceForm implements OnInit {
         this.allModels.set(models);
         this.places.set(places);
         this.roles.set(roles);
+        const id = this.route.snapshot.paramMap.get('id');
+        if (id) {
+          this.isEditing = true;
+          this.deviceService.getDevice(Number(id)).subscribe({
+            next: (device) => {
+              this.selectedBrandId.set(device.idBrand);
+              this.existingDeviceRoles = device.deviceRoles.map((deviceRole: {
+                idRole: number;
+                timeStart: string;
+                timeEnd: string;
+                active: boolean | null;
+              }) => ({
+                idRole: deviceRole.idRole,
+                timeStart: deviceRole.timeStart,
+                timeEnd: deviceRole.timeEnd,
+                active: deviceRole.active,
+              }));
+              this.deviceForm.patchValue({
+                name: device.name,
+                idBrand: device.idBrand,
+                idModel: device.idModel,
+                ipAddress: device.ipAddress,
+                macAddress: device.macAddress,
+                idPlace: device.idPlace,
+                idRole: device.deviceRoles[0]?.idRole ?? null,
+              });
+            },
+            error: (err) => console.error('Erro ao carregar dispositivo:', err),
+          });
+        }
       },
     });
 
@@ -94,14 +134,7 @@ export class DeviceForm implements OnInit {
       ipAddress: formValues.ipAddress.trim(),
       idPlace: Number(formValues.idPlace),
       macAddress: null,
-      deviceRoles: [
-        {
-          idRole: Number(formValues.idRole),
-          timeStart: '08:00:00',
-          timeEnd: '18:00:00',
-          active: true,
-        },
-      ],
+      deviceRoles: this.deviceRolesForSave(Number(formValues.idRole)),
     };
 
     if (formValues.idModel) {
@@ -113,28 +146,59 @@ export class DeviceForm implements OnInit {
     }
 
     this.isSubmitting.set(true);
-    this.deviceService.createDevice(payload).subscribe({
-      next: (response) => {
-        console.log('Dispositivo cadastrado com sucesso!', response);
-        alert('Dispositivo cadastrado com sucesso!');
-        this.deviceForm.reset();
-        this.selectedBrandId.set(null);
+
+    const id = this.route.snapshot.paramMap.get('id');
+    const request = id
+      ? this.deviceService.updateDevice(Number(id), payload)
+      : this.deviceService.createDevice(payload);
+
+    request.subscribe({
+      next: () => {
         this.isSubmitting.set(false);
+        this.router.navigate(['/inventario']);
       },
       error: (err) => {
-        console.error('Erro detalhado retornado pelo backend:', err);
+        console.error('Erro ao salvar dispositivo:', err);
         const errorMsg = err.error?.details
           ? err.error.details.join(', ')
           : err.error?.message || 'Erro desconhecido';
-        alert('Erro ao cadastrar: ' + errorMsg);
+        alert('Erro ao salvar: ' + errorMsg);
         this.isSubmitting.set(false);
       },
     });
   }
 
   onCancel() {
+    if (this.isEditing) {
+      this.router.navigate(['/inventario']);
+      return;
+    }
     this.deviceForm.reset();
     this.selectedBrandId.set(null);
+  }
+
+  private deviceRolesForSave(selectedRoleId: number): Array<{
+    idRole: number;
+    timeStart: string;
+    timeEnd: string;
+    active: boolean | null;
+  }> {
+    if (!this.isEditing || this.existingDeviceRoles.length === 0) {
+      return [{
+        idRole: selectedRoleId,
+        timeStart: '08:00:00',
+        timeEnd: '18:00:00',
+        active: true,
+      }];
+    }
+
+    const updatedRoles = this.existingDeviceRoles.map((deviceRole, index) => ({
+      ...deviceRole,
+      idRole: index === 0 ? selectedRoleId : deviceRole.idRole,
+    }));
+    return updatedRoles.filter((deviceRole, index, roles) =>
+      roles.findIndex((candidate) => candidate.idRole === deviceRole.idRole) === index
+    );
   }
 
   isFieldInvalid(fieldName: string): boolean {

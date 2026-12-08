@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { DeviceService } from '../../services/device.service';
 import { UserService } from '../../services/user.service';
 import { RulesService } from '../../services/rules.service';
+import { RouterLink } from '@angular/router';
 
 export interface DeviceSummary {
   id: number;
@@ -30,7 +31,7 @@ export interface UserSummary {
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './inventory.html',
   styleUrl: './inventory.css',
 })

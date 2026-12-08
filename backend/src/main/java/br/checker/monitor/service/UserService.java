@@ -92,12 +92,17 @@ public class UserService {
 
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuario nao encontrado")); // busca usuario pelo ID recebido do request.
 
+        if (!user.getName().equals(request.name()) && userRepository.existsByName(request.name())) {
+            throw new BusinessRuleException("Já existe um usuário cadastrado com o nome: " + request.name());
+        }
+
         if (!user.getEmail().equals(request.email()) && userRepository.existsByEmail(request.email())) { //aqui vai checar se o email e diferente do original e se ele tambem ja existe
             throw new BusinessRuleException("Esse email já pertence a outro usuário: " + request.email());
         }
 
         RoleType role = request.role(); //obtendo a nova role diretamente do enum recebido pelo request
 
+        user.setName(request.name());
         user.setEmail(request.email()); //atualizando email da instancia
         user.setRole(role); // atualizando role da instancia
 

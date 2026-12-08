@@ -4,7 +4,7 @@
     <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
       Dispositivos
     </p>
-    <h1 class="mt-1 text-3xl font-semibold">Cadastrar dispositivo</h1>
+    <h1 class="mt-1 text-3xl font-semibold">{{ isEditing ? 'Editar dispositivo' : 'Cadastrar dispositivo' }}</h1>
     <p class="mt-1 text-sm text-slate-400">
       Centralize o inventário e configure o monitoramento do novo ativo.
     </p>
@@ -165,7 +165,7 @@
           [disabled]="isSubmitting()"
           class="rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300 disabled:opacity-50"
         >
-          Cadastrar dispositivo
+          {{ isEditing ? 'Salvar alterações' : 'Cadastrar dispositivo' }}
         </button>
       </div>
     </div>
