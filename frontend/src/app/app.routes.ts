@@ -12,14 +12,17 @@ import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full'},
-  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard]},
-  { path: 'dispositivos', component: DeviceForm, canActivate: [authGuard]},
-  { path: 'regras', component: RulesComponent, canActivate: [authGuard]},
-  { path: 'inventario', component: InventoryComponent, canActivate: [authGuard]},
-  { path: 'locais', component: LocationsComponent, canActivate: [authGuard]},
-  { path: 'reports', component: ReportsComponent, canActivate: [authGuard]},
-  { path: 'usuarios', component: UsersComponent, canActivate: [authGuard]},
-  { path: 'settings', component: SettingsComponent, canActivate: [authGuard]},
-  { path: '**', redirectTo: 'dashboard'}
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
+  { path: 'dispositivos', component: DeviceForm, canActivate: [authGuard] },
+  { path: 'regras', component: RulesComponent, canActivate: [authGuard] },
+  { path: 'inventario', component: InventoryComponent, canActivate: [authGuard] },
+  { path: 'locais', component: LocationsComponent, canActivate: [authGuard] },
+  { path: 'reports', component: ReportsComponent, canActivate: [authGuard] },
+  { path: 'usuarios', component: UsersComponent, canActivate: [authGuard] },
+  { path: 'settings', component: SettingsComponent, canActivate: [authGuard] },
+  { path: 'dispositivos/:id/editar', component: DeviceForm, canActivate: [authGuard] },
+  { path: 'regras/:id/editar', component: RulesComponent, canActivate: [authGuard] },
+  { path: 'usuarios/:id/editar', component: UsersComponent, canActivate: [authGuard] },
+  { path: '**', redirectTo: 'dashboard' },
 ];
