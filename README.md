@@ -77,17 +77,17 @@ O Docker Compose inicia o frontend, a API, o PostgreSQL e o pgAdmin. As migratio
 Deploy (Vercel, Render e Neon)
 ==============================
 
-Frontend — Vercel
+Frontend - Vercel
 -----------------
 
 O frontend Angular é publicado na Vercel. Configure a raiz do projeto como `frontend`, use `npm run build` como comando de build e `dist/device-checker-front/browser` como diretório de saída. O arquivo `frontend/vercel.json` encaminha as requisições `/api/*` para `https://device-checker-monitor-api.onrender.com/api/:path*`.
 
-Backend — Render
+Backend - Render
 ----------------
 
 A API Spring Boot é executada a partir de `backend/Dockerfile` e escuta na porta `3000`. O repositório não contém um `render.yaml`; configure o serviço e suas variáveis de ambiente no painel do Render. Para produção, configure `DATABASE_URL` com a conexão do Neon e defina um `JWT_SECRET` forte e exclusivo. Não use os valores de desenvolvimento local.
 
-Banco de dados — Neon
+Banco de dados - Neon
 --------------------
 
 O Neon fornece o PostgreSQL gerenciado usado pelo ambiente hospedado. Cadastre a URL de conexão do Neon como variável secreta `DATABASE_URL` no Render. O backend converte essa URL para o formato JDBC. No desenvolvimento local, o Compose usa o PostgreSQL do serviço `db`; não é necessário conectar o banco local ao Neon.
