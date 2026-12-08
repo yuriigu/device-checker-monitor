@@ -20,6 +20,12 @@
       </p>
     }
 
+    @if (deleteError()) {
+    <p role="alert" class="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+      {{ deleteError() }}
+    </p>
+    }
+
     <section aria-label="Filtros e resumo dos locais"
       class="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900 p-4">
       <div class="flex flex-wrap items-end gap-3">
@@ -306,6 +312,15 @@
                     class="text-xs font-medium text-sky-300 hover:text-sky-200">Localizar</button>
                   <button type="button" (click)="openEditForm(row.place)"
                     class="text-xs font-medium text-amber-300 hover:text-amber-200">Editar</button>
+                  <button
+                    type="button"
+                    (click)="deletePlace(row.place)"
+                    [disabled]="deletingPlaceId() !== null"
+                    [attr.aria-label]="'Excluir local ' + row.place.name"
+                    class="text-xs font-medium text-red-400 hover:text-red-300 disabled:opacity-50"
+                  >
+                    {{ deletingPlaceId() === row.place.id ? 'Excluindo...' : 'X' }}
+                  </button>
                 </div>
               </div>
 
