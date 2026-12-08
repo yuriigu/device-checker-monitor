@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ReactiveFormsModule,
@@ -9,6 +9,7 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import { UserService } from '../../services/user.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-users',
@@ -18,13 +19,17 @@ import { UserService } from '../../services/user.service';
   styleUrl: './users.css',
 })
 
-export class UsersComponent {
+export class UsersComponent implements OnInit {
   UsersComponent: FormGroup;
   isSubmitting = false;
+  isEditing = false;
+  private userId: number | null = null;
 
   constructor(
     private fb: FormBuilder,
-    private userService: UserService
+    private userService: UserService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.UsersComponent = this.fb.group({
       name: ['', Validators.required],
@@ -33,6 +38,29 @@ export class UsersComponent {
       confirmPassword: ['', Validators.required],
       role: ['', Validators.required],
     }, {validators: this.passwordMatchValidator});
+  }
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) {
+      return;
+    }
+
+    this.userId = Number(id);
+    this.isEditing = true;
+    this.UsersComponent.get('password')?.clearValidators();
+    this.UsersComponent.get('confirmPassword')?.clearValidators();
+    this.UsersComponent.get('password')?.updateValueAndValidity();
+    this.UsersComponent.get('confirmPassword')?.updateValueAndValidity();
+
+    this.userService.getUser(this.userId).subscribe({
+      next: (user) => this.UsersComponent.patchValue({
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      }),
+      error: (err: unknown) => console.error('Erro ao carregar usuário:', err),
+    });
   }
 
   passwordMatchValidator(control: AbstractControl): ValidationErrors | null{
@@ -70,20 +98,36 @@ export class UsersComponent {
     const formData = this.UsersComponent.getRawValue();
     delete formData.confirmPassword;
 
-    this.userService.createUser(formData).subscribe({
+    const request = this.userId === null
+      ? this.userService.createUser(formData)
+      : this.userService.updateUser(this.userId, {
+        name: formData.name,
+        email: formData.email,
+        role: formData.role,
+      });
+
+    request.subscribe({
       next: (response) => {
-        console.log('Usuário criado com sucesso!', response);
+        console.log(this.isEditing ? 'Usuário atualizado com sucesso!' : 'Usuário criado com sucesso!', response);
         this.isSubmitting = false;
-        this.UsersComponent.reset();
+        if (this.isEditing) {
+          this.router.navigate(['/inventario']);
+        } else {
+          this.UsersComponent.reset();
+        }
       },
       error: (err) => {
-        console.error('Erro ao criar usuário:', err);
+        console.error('Erro ao salvar usuário:', err);
         this.isSubmitting = false;
       },
     });
   }
 
   onCancel() {
+    if (this.isEditing) {
+      this.router.navigate(['/inventario']);
+      return;
+    }
     this.UsersComponent.reset();
   }
 }

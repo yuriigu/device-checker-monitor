@@ -21,6 +21,14 @@ export class RulesService {
     return this.http.get<RuleSummary[]>(this.apiUrl);
   }
 
+  getRule(id: number): Observable<RuleSummary> {
+    return this.http.get<RuleSummary>(`${this.apiUrl}/${id}`);
+  }
+
+  updateRule(id: number, data: Omit<RuleSummary, 'id'>): Observable<RuleSummary> {
+    return this.http.put<RuleSummary>(`${this.apiUrl}/${id}`, data);
+  }
+
   deleteRule(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
@@ -34,6 +42,5 @@ export interface RuleSummary{
   applyToAll: boolean;
   requester: string;
 }
-
 
 
