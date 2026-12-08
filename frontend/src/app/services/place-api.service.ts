@@ -21,6 +21,10 @@ export class PlaceApiService {
     return this.http.put<Place>(`${this.apiUrl}/${id}`, request);
   }
 
+  deletePlace(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
   checkNameAvailability(name: string, excludeId: number | null): Observable<NameAvailabilityResponse> {
     let params = new HttpParams().set('name', name);
     if (excludeId !== null) {
