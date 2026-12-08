@@ -10,6 +10,12 @@
     </p>
   </header>
 
+  @if (errorMessage()) {
+    <p class="mx-auto mb-4 max-w-7xl text-sm text-red-400" role="alert">
+      {{ errorMessage() }}
+    </p>
+  }
+
   <!-- Grelha Principal (2 colunas) -->
   <div class="grid max-w-7xl mx-auto grid-cols-1 gap-6 lg:grid-cols-2">
 
@@ -39,6 +45,7 @@
               <th class="pb-3">Marca</th>
               <th class="pb-3">Modelo</th>
               <th class="pb-3">Localização</th>
+              <th class="pb-3 text-right">Ações</th>
             </tr>
             </thead>
             <tbody>
@@ -49,9 +56,13 @@
               <td class="py-3 text-sm text-slate-300">{{ device.brandName }}</td>
               <td class="py-3 text-sm text-slate-300">{{ device.modelName || '—' }}</td>
               <td class="py-3 text-sm text-slate-300">{{ device.placeName }}</td>
+              <td class="py-3 text-right">
+                <button type="button" (click)="deleteDevice(device)" [attr.aria-label]="'Excluir dispositivo ' + device.name"
+                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300">X</button>
+              </td>
             </tr>
             <tr *ngIf="devices().length === 0">
-              <td colspan="5" class="py-4 text-center text-sm text-slate-500">Nenhum dispositivo cadastrado.</td>
+              <td colspan="6" class="py-4 text-center text-sm text-slate-500">Nenhum dispositivo cadastrado.</td>
             </tr>
             </tbody>
           </table>
@@ -79,6 +90,7 @@
               <th class="pb-3">Nome</th>
               <th class="pb-3">E-mail</th>
               <th class="pb-3">Cargo</th>
+              <th class="pb-3 text-right">Ações</th>
             </tr>
             </thead>
             <tbody>
@@ -91,9 +103,13 @@
                     {{ user.role }}
                   </span>
               </td>
+              <td class="py-3 text-right">
+                <button type="button" (click)="deleteUser(user)" [attr.aria-label]="'Excluir usuário ' + user.name"
+                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300">X</button>
+              </td>
             </tr>
             <tr *ngIf="users().length === 0">
-              <td colspan="3" class="py-4 text-center text-sm text-slate-500">Nenhum usuário cadastrado.</td>
+              <td colspan="4" class="py-4 text-center text-sm text-slate-500">Nenhum usuário cadastrado.</td>
             </tr>
             </tbody>
           </table>
@@ -124,6 +140,7 @@
               <th class="pb-3">Nome</th>
               <th class="pb-3">Ocorrência</th>
               <th class="pb-3">Severidade</th>
+              <th class="pb-3 text-right">Ações</th>
             </tr>
             </thead>
             <tbody>
@@ -136,9 +153,13 @@
                     {{ rule.severity }}
                   </span>
               </td>
+              <td class="py-3 text-right">
+                <button type="button" (click)="deleteRule(rule)" [attr.aria-label]="'Excluir regra ' + rule.name"
+                  class="rounded px-2 py-1 text-red-400 hover:bg-red-400/10 hover:text-red-300">X</button>
+              </td>
             </tr>
             <tr *ngIf="rules().length === 0">
-              <td colspan="3" class="py-4 text-center text-sm text-slate-500">
+              <td colspan="4" class="py-4 text-center text-sm text-slate-500">
                 Nenhuma regra cadastrada.
               </td>
             </tr>

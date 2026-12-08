@@ -49,6 +49,7 @@ export class InventoryComponent implements OnInit {
   rules = signal<RuleSummary[]>([]);
   devices = signal<DeviceSummary[]>([]);
   users = signal<UserSummary[]>([]);
+  errorMessage = signal('');
   ngOnInit(): void {
     this.loadDevices();
     this.loadUsers();
@@ -62,17 +63,56 @@ export class InventoryComponent implements OnInit {
     });
   }
 
+  deleteDevice(device: DeviceSummary): void {
+    if (!window.confirm(`Excluir o dispositivo "${device.name}"?`)) return;
+
+    this.errorMessage.set('');
+    this.deviceService.deleteDevice(device.id).subscribe({
+      next: () => this.devices.update((items) => items.filter((item) => item.id !== device.id)),
+      error: (err: unknown) => {
+        console.error('Erro ao excluir dispositivo:', err);
+        this.errorMessage.set('Não foi possível excluir o dispositivo.');
+      },
+    });
+  }
+
   loadUsers(): void {
     this.userService.findAll().subscribe({
-        next: (data: UserSummary[]) => this.users.set(data),
+      next: (data: UserSummary[]) => this.users.set(data),
       error: (err: unknown) => console.error('Erro ao carregar usuários:', err),
+    });
+  }
+
+  deleteUser(user: UserSummary): void {
+    if (!window.confirm(`Excluir o usuário "${user.name}"?`)) return;
+
+    this.errorMessage.set('');
+    this.userService.deleteUser(user.id).subscribe({
+      next: () => this.users.update((items) => items.filter((item) => item.id !== user.id)),
+      error: (err: unknown) => {
+        console.error('Erro ao excluir usuário:', err);
+        this.errorMessage.set('Não foi possível excluir o usuário.');
+      },
     });
   }
 
   loadRules(): void {
     this.rulesService.getRules().subscribe({
-        next: (data) => this.rules.set(data),
+      next: (data) => this.rules.set(data),
       error: (err: unknown) => console.error('Erro ao carregar regras:', err),
+    });
+  }
+
+  deleteRule(rule: RuleSummary): void {
+    if (!window.confirm(`Excluir a regra "${rule.name}"?`)) return;
+
+    this.errorMessage.set('');
+    this.rulesService.deleteRule(rule.id).subscribe({
+      next: () => this.rules.update((items) => items.filter((item) => item.id !== rule.id)),
+      error: (err: unknown) => {
+        console.error('Erro ao excluir regra:', err);
+        this.errorMessage.set('Não foi possível excluir a regra.');
+      },
     });
   }
 }
