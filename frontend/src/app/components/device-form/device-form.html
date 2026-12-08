@@ -39,28 +39,26 @@
             </label>
 
             <label>
-              <span class="text-xs font-medium text-slate-300">Fabricante (ID) *</span>
-              <input
-                formControlName="idBrand"
-                type="number"
-                min="1"
-                placeholder="Ex: 1"
-                [class]="fieldClass('idBrand')"
-              />
+              <span class="text-xs font-medium text-slate-300">Fabricante *</span>
+              <select formControlName="idBrand" [class]="fieldClass('idBrand')">
+                <option [ngValue]="null" disabled>Selecione um fabricante</option>
+                @for (brand of brands(); track brand.id) {
+                  <option [ngValue]="brand.id">{{ brand.name }}</option>
+                }
+              </select>
               @if (isFieldInvalid('idBrand')) {
                 <span class="mt-1 block text-xs text-red-400">O campo Fabricante é obrigatório.</span>
               }
             </label>
 
             <label>
-              <span class="text-xs font-medium text-slate-300">Modelo (ID)</span>
-              <input
-                formControlName="idModel"
-                type="number"
-                min="1"
-                placeholder="Ex: 1"
-                [class]="fieldClass('idModel')"
-              />
+              <span class="text-xs font-medium text-slate-300">Modelo</span>
+              <select formControlName="idModel" [class]="fieldClass('idModel')">
+                <option [ngValue]="null">Nenhum / Selecione um modelo</option>
+                @for (model of filteredModels(); track model.id) {
+                  <option [ngValue]="model.id">{{ model.name }}</option>
+                }
+              </select>
             </label>
           </div>
         </section>
@@ -108,14 +106,13 @@
 
           <div class="mt-5">
             <label>
-              <span class="text-xs font-medium text-slate-300">Unidade / Localização (ID) *</span>
-              <input
-                formControlName="idPlace"
-                type="number"
-                min="1"
-                placeholder="Ex: 1"
-                [class]="fieldClass('idPlace')"
-              />
+              <span class="text-xs font-medium text-slate-300">Unidade / Localização *</span>
+              <select formControlName="idPlace" [class]="fieldClass('idPlace')">
+                <option [ngValue]="null" disabled>Selecione uma localização</option>
+                @for (place of places(); track place.id) {
+                  <option [ngValue]="place.id">{{ place.fullPath || place.name }}</option>
+                }
+              </select>
               @if (isFieldInvalid('idPlace')) {
                 <span class="mt-1 block text-xs text-red-400">O campo Localização é obrigatório.</span>
               }
@@ -132,14 +129,15 @@
 
           <div class="mt-5">
             <label>
-              <span class="text-xs font-medium text-slate-300">Permissão (ID) *</span>
-              <input
-                formControlName="idRole"
-                type="number"
-                min="1"
-                placeholder="Ex: 1"
-                [class]="fieldClass('idRole')"
-              />
+              <span class="text-xs font-medium text-slate-300">Permissão *</span>
+              <select formControlName="idRole" [class]="fieldClass('idRole')">
+                <option [ngValue]="null" disabled>Selecione uma permissão</option>
+                @for (role of roles(); track role.id) {
+                  <option [ngValue]="role.id">
+                    {{ role.name }}{{ role.description ? ' — ' + role.description : '' }}
+                  </option>
+                }
+              </select>
               @if (isFieldInvalid('idRole')) {
                 <span class="mt-1 block text-xs text-red-400">O campo Permissão é obrigatório.</span>
               }
@@ -173,4 +171,3 @@
     </div>
   </form>
 </div>
-
