@@ -1,6 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { DeviceService } from '../../services/device.service';
+import {
+  BrandResponse,
+  CatalogService,
+  ModelResponse,
+  PlaceResponse,
+  RoleResponse,
+} from '../../services/catalog.service';
 
 const IP_PATTERN = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/;
 const MAC_PATTERN = /^([0-9A-Fa-f]{2}[:-]?){5}[0-9A-Fa-f]{2}$/;
@@ -12,18 +20,34 @@ const MAC_PATTERN = /^([0-9A-Fa-f]{2}[:-]?){5}[0-9A-Fa-f]{2}$/;
   styleUrl: './device-form.css',
   templateUrl: './device-form.html',
 })
-export class DeviceForm {
+export class DeviceForm implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly deviceService = inject(DeviceService);
+  private readonly catalogService = inject(CatalogService);
+
   deviceForm: FormGroup;
   isSubmitting = signal(false);
+
+  brands = signal<BrandResponse[]>([]);
+  allModels = signal<ModelResponse[]>([]);
+  selectedBrandId = signal<number | null>(null);
+  places = signal<PlaceResponse[]>([]);
+  roles = signal<RoleResponse[]>([]);
+
+  // Filtra os modelos pelo idBrand selecionado (ou mostra todos se nenhum fabricante estiver escolhido)
+  filteredModels = computed(() => {
+    const brandId = this.selectedBrandId();
+    if (brandId === null) {
+      return this.allModels();
+    }
+    return this.allModels().filter((m) => m.idBrand === brandId);
+  });
 
   private readonly baseInputClass =
     'mt-1 block w-full rounded-md border bg-slate-950 px-3 py-2 text-sm text-slate-100 ' +
     'placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400';
 
-  constructor(
-    private fb: FormBuilder,
-    private deviceService: DeviceService,
-  ) {
+  constructor() {
     this.deviceForm = this.fb.group({
       name: ['', Validators.required],
       idBrand: [null, Validators.required],
@@ -32,6 +56,27 @@ export class DeviceForm {
       macAddress: ['', Validators.pattern(MAC_PATTERN)],
       idPlace: [null, Validators.required],
       idRole: [null, Validators.required],
+    });
+  }
+
+  ngOnInit(): void {
+    forkJoin({
+      brands: this.catalogService.getBrands(),
+      models: this.catalogService.getModels(),
+      places: this.catalogService.getPlaces(),
+      roles: this.catalogService.getRoles(),
+    }).subscribe({
+      next: ({ brands, models, places, roles }) => {
+        this.brands.set(brands);
+        this.allModels.set(models);
+        this.places.set(places);
+        this.roles.set(roles);
+      },
+    });
+
+    this.deviceForm.get('idBrand')?.valueChanges.subscribe((brandId: number | null) => {
+      this.selectedBrandId.set(brandId);
+      this.deviceForm.get('idModel')?.setValue(null);
     });
   }
 
@@ -67,14 +112,13 @@ export class DeviceForm {
       payload['macAddress'] = formValues.macAddress.trim();
     }
 
-    console.log('Payload final enviado para o backend:', payload);
-
     this.isSubmitting.set(true);
     this.deviceService.createDevice(payload).subscribe({
       next: (response) => {
         console.log('Dispositivo cadastrado com sucesso!', response);
         alert('Dispositivo cadastrado com sucesso!');
         this.deviceForm.reset();
+        this.selectedBrandId.set(null);
         this.isSubmitting.set(false);
       },
       error: (err) => {
@@ -90,6 +134,7 @@ export class DeviceForm {
 
   onCancel() {
     this.deviceForm.reset();
+    this.selectedBrandId.set(null);
   }
 
   isFieldInvalid(fieldName: string): boolean {
