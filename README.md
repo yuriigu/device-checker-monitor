@@ -105,7 +105,3 @@ Guia para contribuição
 ======================
 
 Consulte [CONTRIBUTING](./CONTRIBUTING) para conhecer os padrões de branches, commits, versionamento e pull requests.
-
-======================
-
-Consulte [CONTRIBUTING](./CONTRIBUTING) para conhecer os padrões de branches, commits, versionamento e pull requests.
