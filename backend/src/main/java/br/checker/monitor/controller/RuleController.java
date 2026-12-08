@@ -43,6 +43,12 @@ public class RuleController {
         return ResponseEntity.ok(rule);
     }
 
+    @DeleteMapping("/{id}") // deleta uma regra pelo ID
+    public ResponseEntity<Void> deleteRule(@PathVariable Long id) {
+        ruleService.deleteRule(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{ruleId}/devices/{deviceId}") // vincula uma regra a um dispositivo
     public ResponseEntity<Void> linkRuleToDevice(
             @PathVariable Long ruleId,
