@@ -9,6 +9,7 @@ import {
   PlaceResponse,
   RoleResponse,
 } from '../../services/catalog.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 const IP_PATTERN = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/;
 const MAC_PATTERN = /^([0-9A-Fa-f]{2}[:-]?){5}[0-9A-Fa-f]{2}$/;
@@ -24,6 +25,8 @@ export class DeviceForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly deviceService = inject(DeviceService);
   private readonly catalogService = inject(CatalogService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   deviceForm: FormGroup;
   isSubmitting = signal(false);
@@ -71,6 +74,24 @@ export class DeviceForm implements OnInit {
         this.allModels.set(models);
         this.places.set(places);
         this.roles.set(roles);
+        const id = this.route.snapshot.paramMap.get('id');
+        if (id) {
+          this.deviceService.getDevice(Number(id)).subscribe({
+            next: (device) => {
+              this.selectedBrandId.set(device.idBrand);
+              this.deviceForm.patchValue({
+                name: device.name,
+                idBrand: device.idBrand,
+                idModel: device.idModel,
+                ipAddress: device.ipAddress,
+                macAddress: device.macAddress,
+                idPlace: device.idPlace,
+                idRole: device.deviceRoles[0]?.idRole ?? null,
+              });
+            },
+            error: (err) => console.error('Erro ao carregar dispositivo:', err),
+          });
+        }
       },
     });
 
@@ -113,20 +134,23 @@ export class DeviceForm implements OnInit {
     }
 
     this.isSubmitting.set(true);
-    this.deviceService.createDevice(payload).subscribe({
-      next: (response) => {
-        console.log('Dispositivo cadastrado com sucesso!', response);
-        alert('Dispositivo cadastrado com sucesso!');
-        this.deviceForm.reset();
-        this.selectedBrandId.set(null);
+
+    const id = this.route.snapshot.paramMap.get('id');
+    const request = id
+      ? this.deviceService.updateDevice(Number(id), payload)
+      : this.deviceService.createDevice(payload);
+
+    request.subscribe({
+      next: () => {
         this.isSubmitting.set(false);
+        this.router.navigate(['/inventario']);
       },
       error: (err) => {
-        console.error('Erro detalhado retornado pelo backend:', err);
+        console.error('Erro ao salvar dispositivo:', err);
         const errorMsg = err.error?.details
           ? err.error.details.join(', ')
           : err.error?.message || 'Erro desconhecido';
-        alert('Erro ao cadastrar: ' + errorMsg);
+        alert('Erro ao salvar: ' + errorMsg);
         this.isSubmitting.set(false);
       },
     });
