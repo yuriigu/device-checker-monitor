@@ -21,4 +21,8 @@ export class DeviceService {
   getDevices(): Observable<any> {
     return this.http.get<any>(this.apiUrl);
   }
+
+  deleteDevice(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }

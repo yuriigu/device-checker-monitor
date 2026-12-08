@@ -103,6 +103,15 @@ public class RuleService {
         placeRuleRepository.save(placeRule);
     }
 
+    public void deleteRule(Long id) {
+        Rule rule = ruleRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Regra não encontrada."
+                ));
+
+        ruleRepository.delete(rule);
+    }
+
     public RuleResponse createRule(RuleRequest request) {
         // regra para verificar se já existe regra com o mesmo nome criada.
         if (ruleRepository.findByNameIgnoreCase(request.name()).isPresent()) {

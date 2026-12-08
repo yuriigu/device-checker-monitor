@@ -20,6 +20,10 @@ export class RulesService {
   getRules(): Observable<RuleSummary[]> {
     return this.http.get<RuleSummary[]>(this.apiUrl);
   }
+
+  deleteRule(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }
 
 export interface RuleSummary{
